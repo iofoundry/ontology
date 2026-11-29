@@ -1,0 +1,14 @@
+#!/bin/sh
+# Run the competency questions. The runner and the questions are in the private
+# iofoundry/ontology-questions repository, overlaid here at etc/testing/competency
+# (see etc/scripts/COMPETENCY.md); without it there is nothing to run.
+root=$(cd "$(dirname "$0")" && pwd)
+runner="$root/etc/testing/competency/scripts/competency_runner.py"
+if [ ! -f "$runner" ]; then
+  for arg in "$@"; do
+    if [ "$arg" = --list ]; then echo '[]'; exit 0; fi
+  done
+  echo "::notice title=Competency Tests::no competency questions: iofoundry/ontology-questions is not checked out at etc/testing/competency; nothing to run."
+  exit 0
+fi
+IOF_ONTOLOGY_ROOT="$root" exec python "$runner" "$@"
