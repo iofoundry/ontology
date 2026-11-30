@@ -1,9 +1,10 @@
 """Errors and warnings on a GitHub Actions job's summary page.
 
 The hygiene and module IRI checks report problems as workflow annotations
-(``::error file=F,line=N,title=T::message``); this lists them as Markdown tables under a
-headline with the counts, and appends that to ``$GITHUB_STEP_SUMMARY`` (nothing is written
-outside GitHub Actions).
+(``::error file=F,line=N,title=T::message``); this groups them by test category (the
+annotation's title) under a headline with the counts: a table of the counts per category,
+then each category's findings in a collapsed block. It appends that to
+``$GITHUB_STEP_SUMMARY`` (nothing is written outside GitHub Actions).
 """
 from __future__ import annotations
 
@@ -30,18 +31,37 @@ def _cell(text: str) -> str:
     return str(text).replace('|', '\\|').replace('\n', ' ')
 
 
+def _plural(n: int, word: str) -> str:
+    return f'{n} {word}' + ('' if n == 1 else 's')
+
+
 def section(heading: str, findings: list) -> str:
-    """'## ❌ heading: 1 error, 2 warnings', then a table of the errors and one of the warnings."""
-    groups = [(level, [f for f in findings if f['level'] == level]) for level in ('error', 'warning')]
-    counts = ', '.join(f'{len(rows)} {level}' + ('' if len(rows) == 1 else 's') for level, rows in groups)
-    icon = '❌' if groups[0][1] else ('⚠️' if groups[1][1] else '✅')
-    out = [f'## {icon} {heading}: {counts}\n']
-    for level, rows in groups:
-        if rows:
-            out.append(f'### {level.capitalize()}s\n\n| Rule | File | Message |\n|---|---|---|')
-            out += [f"| {_cell(f['title'])} | {_cell(f['file'] + (':' + f['line'] if f.get('line') else ''))} "
-                    f"| {_cell(f['message'])} |" for f in rows]
-            out.append('')
+    """'## ❌ heading: 1 error, 2 warnings', a table of the counts per test category (the
+    annotation's title), then each category's findings in a collapsed block, errors first."""
+    errors = sum(f['level'] == 'error' for f in findings)
+    warnings = len(findings) - errors
+    icon = '❌' if errors else ('⚠️' if warnings else '✅')
+    out = [f"## {icon} {heading}: {_plural(errors, 'error')}, {_plural(warnings, 'warning')}\n"]
+    categories = {}
+    for f in findings:
+        categories.setdefault(f['title'] or '(no category)', []).append(f)
+    counts = {name: (sum(f['level'] == 'error' for f in rows), sum(f['level'] == 'warning' for f in rows))
+              for name, rows in categories.items()}
+    order = sorted(categories, key=lambda name: (-counts[name][0], -counts[name][1], name.lower()))
+    if order:
+        out.append('| Category | Errors | Warnings |\n|---|---:|---:|')
+        out += [f'| {_cell(name)} | {counts[name][0]} | {counts[name][1]} |' for name in order]
+        out.append('')
+    for name in order:
+        n_err, n_warn = counts[name]
+        found = ', '.join(_plural(n, w) for n, w in ((n_err, 'error'), (n_warn, 'warning')) if n)
+        out.append(f"<details><summary>{'❌' if n_err else '⚠️'} <b>{_cell(name)}</b>: {found}</summary>\n")
+        out.append('| | File | Message |\n|---|---|---|')
+        rows = sorted(categories[name], key=lambda f: f['level'] != 'error')
+        out += [f"| {'❌' if f['level'] == 'error' else '⚠️'} "
+                f"| {_cell(f['file'] + (':' + f['line'] if f.get('line') else ''))} | {_cell(f['message'])} |"
+                for f in rows]
+        out.append('\n</details>\n')
     return '\n'.join(out) + '\n'
 
 

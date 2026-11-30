@@ -42,8 +42,11 @@ class HygieneSummaryTest(unittest.TestCase):
         text = summary_markdown(['AboutIOFDev.rdf', 'AboutIOFProd.rdf'], hygiene_runner.FINDINGS)
         self.assertIn('## ✅ Hygiene tests: AboutIOFDev.rdf: 0 errors, 0 warnings', text)
         self.assertIn('## ❌ Hygiene tests: AboutIOFProd.rdf: 1 error, 1 warning', text)
-        self.assertIn('| Label | core/Core.rdf | X has no label \\| twice |', text)
-        self.assertIn('### Warnings\n\n| Rule | File | Message |\n|---|---|---|\n| Reasoner |  | slow |', text)
+        self.assertIn('| Label | 1 | 0 |\n| Reasoner | 0 | 1 |', text)
+        self.assertIn('<details><summary>❌ <b>Label</b>: 1 error</summary>', text)
+        self.assertIn('| ❌ | core/Core.rdf | X has no label \\| twice |', text)
+        self.assertIn('<details><summary>⚠️ <b>Reasoner</b>: 1 warning</summary>\n\n| | File | Message |\n'
+                      '|---|---|---|\n| ⚠️ |  | slow |\n\n</details>', text)
         self.assertLess(text.index('AboutIOFDev'), text.index('AboutIOFProd'))
         self.assertNotIn('consistent', text)
 
@@ -75,7 +78,25 @@ class JobSummaryTest(unittest.TestCase):
                 sys.stdout.write('::warning::no newline at the end')
         self.assertIn('chatter', out.getvalue())
         self.assertEqual([f['level'] for f in findings], ['error', 'warning'])
-        self.assertIn('| Ontology IRI | a.rdf:3 | bad IRI |', job_summary.section('Module IRIs', findings))
+        self.assertIn('| ❌ | a.rdf:3 | bad IRI |', job_summary.section('Module IRIs', findings))
+
+    def test_categories_are_grouped_errors_first_then_by_count(self):
+        findings = [job_summary.parse(line) for line in (
+            '::warning title=Examples::e1', '::warning title=Examples::e2', '::warning title=Labels::l1',
+            '::warning title=Axioms::a1', '::error title=Axioms::a2', '::warning::untitled')]
+        text = job_summary.section('Hygiene tests: X', findings)
+        self.assertIn('## ❌ Hygiene tests: X: 1 error, 5 warnings', text)
+        table = text[text.index('| Category'):text.index('<details>')]
+        self.assertEqual([row.split(' | ')[0][2:] for row in table.strip().splitlines()[2:]],
+                         ['Axioms', 'Examples', '(no category)', 'Labels'])
+        axioms = text[text.index('<b>Axioms</b>'):text.index('</details>')]
+        self.assertIn('1 error, 1 warning', axioms)
+        self.assertLess(axioms.index('a2'), axioms.index('a1'))
+        self.assertEqual(text.count('<details>'), 4)
+
+    def test_no_findings_is_only_the_headline(self):
+        self.assertEqual(job_summary.section('Module IRIs: 3 modules', []),
+                         '## ✅ Module IRIs: 3 modules: 0 errors, 0 warnings\n\n')
 
     def test_module_iri_page_lists_problems_but_not_the_closing_count(self):
         def check():
@@ -88,7 +109,8 @@ class JobSummaryTest(unittest.TestCase):
             self.assertEqual(check_module_iris.main(), 1)
         text = page.read_text()
         self.assertIn('## ❌ Module IRIs: 2 modules: 1 error, 0 warnings', text)
-        self.assertIn('| Ontology IRI | a.rdf:3 | bad IRI |', text)
+        self.assertIn('| Ontology IRI | 1 | 0 |', text)
+        self.assertIn('| ❌ | a.rdf:3 | bad IRI |', text)
         self.assertNotIn('Run ...', text)
 
 

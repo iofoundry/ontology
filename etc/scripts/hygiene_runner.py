@@ -56,7 +56,7 @@ def annotate(level: str, title: str, message: str, file: str = None) -> None:
 
 
 def summary_markdown(about_files: list, findings: list) -> str:
-    """Per About file: a headline with the counts, then a table of errors and one of warnings."""
+    """Per About file: a headline with the counts, then the findings grouped by test category."""
     return ''.join(job_summary.section('Hygiene tests: ' + about, [f for f in findings if f['about'] == about])
                    for about in about_files)
 
