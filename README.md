@@ -4,36 +4,7 @@
 data. The old v1 demo data was removed and replaced. To use the queries, open
 **SPARQL** in GraphDB, paste in a file from `queries/`, and click Run.
 
-## Setting up GraphDB (first time)
 
-You need GraphDB Desktop (free edition) installed. Open it, and the Workbench opens in your browser at http://localhost:7200.
-
-### 1. Create a repository with reasoning on
-- Go to **Setup → Repositories → Create new repository → GraphDB Repository**.
-- **Repository ID:** `IOF-SC`
-- **Ruleset:** `OWL2-RL (Optimized)`. This is the setting that turns on reasoning. You can't change it later without recreating the repository.
-- Leave the other settings as they are and click **Create**.
-- Select **IOF-SC** from the repository menu in the top right.
-
-### 2. Import the two files, once
-- Go to **Import → Upload RDF files** and pick both files:
-  - `1-iof-supplychain-ontology-202604.ttl`, the ontology
-  - `2-supplychain-data-v2.ttl`, the data
-- Tick both and click **Import**. Keep the target as the **default graph**.
-- Wait for a green ✓ next to each. Uploading alone isn't enough. The files must show as imported.
-- Import each file only once. Importing an old or duplicate file adds stale data and inflates the counts. To start over, delete the repository and repeat steps 1 and 2.
-
-### 3. Run a query
-- Open a file from `queries/` in a text editor. Each starts with a `# Qnn.` line that states the question in plain English.
-- Go to **SPARQL**, click in the box, press **Cmd+A** (Ctrl+A on Windows), then **Delete** so it's empty.
-- Paste the whole file and click **Run**. If the old text is left in, the PREFIX lines appear twice and you get a duplicate or malformed PREFIX error.
-
-### 4. Turn on "Include inferred data"
-- It's the `>>` toggle above the results, and it must be highlighted.
-- When it's off, almost every query returns nothing. Only Q02 and Q15 work without it. The data never says "Supplier" directly. The reasoner works it out from roles, and also adds the reverse links, such as `owns` from `ownedBy`.
-
-### Quick check
-Run Q01 and you should see 4 suppliers. If you get 0 rows, check that IOF-SC is selected, both files show ✓, and the `>>` toggle is on.
 
 ## What's in this folder
 
@@ -191,6 +162,37 @@ The transport also has a `DepartureProcess` and an `ArrivalProcess` as occurrent
 "Needs reasoning" means the query returns nothing when GraphDB's
 **Include inferred data** (`>>`) toggle is off.
 
+## Setting up GraphDB (first time)
+
+You need GraphDB Desktop (free edition) installed. Open it, and the Workbench opens in your browser at http://localhost:7200.
+
+### 1. Create a repository with reasoning on
+- Go to **Setup → Repositories → Create new repository → GraphDB Repository**.
+- **Repository ID:** `IOF-SC`
+- **Ruleset:** `OWL2-RL (Optimized)`. This is the setting that turns on reasoning. You can't change it later without recreating the repository.
+- Leave the other settings as they are and click **Create**.
+- Select **IOF-SC** from the repository menu in the top right.
+
+### 2. Import the two files, once
+- Go to **Import → Upload RDF files** and pick both files:
+  - `1-iof-supplychain-ontology-202604.ttl`, the ontology
+  - `2-supplychain-data-v2.ttl`, the data
+- Tick both and click **Import**. Keep the target as the **default graph**.
+- Wait for a green ✓ next to each. Uploading alone isn't enough. The files must show as imported.
+- Import each file only once. Importing an old or duplicate file adds stale data and inflates the counts. To start over, delete the repository and repeat steps 1 and 2.
+
+### 3. Run a query
+- Open a file from `queries/` in a text editor. Each starts with a `# Qnn.` line that states the question in plain English.
+- Go to **SPARQL**, click in the box, press **Cmd+A** (Ctrl+A on Windows), then **Delete** so it's empty.
+- Paste the whole file and click **Run**. If the old text is left in, the PREFIX lines appear twice and you get a duplicate or malformed PREFIX error.
+
+### 4. Turn on "Include inferred data"
+- It's the `>>` toggle above the results, and it must be highlighted.
+- When it's off, almost every query returns nothing. Only Q02 and Q15 work without it. The data never says "Supplier" directly. The reasoner works it out from roles, and also adds the reverse links, such as `owns` from `ownedBy`.
+
+### Quick check
+Run Q01 and you should see 4 suppliers. If you get 0 rows, check that IOF-SC is selected, both files show ✓, and the `>>` toggle is on.
+
 ## If you ever need to reload (for example, in a new repository)
 
 1. In GraphDB, go to **Setup → Repositories → Create new repository → GraphDB Repository**. Set the ID to anything you like and the ruleset to **OWL2-RL (Optimized)**, then click Create.
@@ -203,6 +205,3 @@ The transport also has a `DepartureProcess` and an `ArrivalProcess` as occurrent
 To regenerate the data with a different size: `N_POS=20 python generate_data.py my-data.ttl`.
 
 
-# Acknowledgements
-
-This work made possible in part by NIIMBL and award 70NANB17H002 from the U.S Department of Commerce, National Institute of Standards and Technology (NIST).
