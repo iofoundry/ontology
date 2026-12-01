@@ -11,6 +11,7 @@
 | `queries/Q01 … Q20.rq` | 20 queries. The first line of each is the question in plain English |
 | `generate_data.py` | the script that builds the data (Python + rdflib) |
 | `make_queries.py` | the script that writes the 20 query files |
+|`iof-supplychain-ontology-202604' | the whole ontology -BFO-Core-SC- in one fine` |
 
 The ontology file is the same as before: `../iof-graphdb-demo/1-iof-supplychain-ontology-202604.ttl`.
 
