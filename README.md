@@ -1,4 +1,4 @@
-# IOF Supply Chain demo v2: IOF patterns and 20 competency queries
+# IOF Supply Chain Demo: 20 competency queries
 
 **Already loaded:** your GraphDB repository **IOF-SC** already holds this
 data. The old v1 demo data was removed and replaced. To use the queries, open
