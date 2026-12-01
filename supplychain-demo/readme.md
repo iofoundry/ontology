@@ -1,8 +1,5 @@
 # IOF Supply Chain Demo: 20 competency queries
 
-**Note:** your GraphDB repository **IOF-SC** already holds this
-data. The old v1 demo data was removed and replaced. To use the queries, open
-**SPARQL** in GraphDB, paste in a file from `queries/`, and click Run.
 
 
 
