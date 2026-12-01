@@ -1,0 +1,17 @@
+# Q11. How many days did each shipment spend in transit, and by which transport mode?
+PREFIX iof: <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX bfo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?shipment ?mode ?departed ?arrived ?days WHERE {
+  ?tp a iof:TransportProcess ; bfo:BFO_0000057 ?shp ;
+      iof:startsAt ?from ; iof:endsAt ?to ; iof:hasAgent ?carrierOrg .
+  ?shp a iof:Shipment ; bfo:BFO_0000178 ?lot .
+  ?tp bfo:BFO_0000199 ?tpTR .
+  ?tpTR bfo:BFO_0000222/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?departed ;
+        bfo:BFO_0000224/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?arrived .
+  ?shp rdfs:label ?shipment .
+  ?m a iof:TransportationModeClassifier ; iof:classifies ?tp ; rdfs:label ?mode . FILTER(LANG(?mode) != "")
+  BIND(xsd:integer(REPLACE(STR(?arrived - ?departed), "^.*[^0-9]([0-9]+)D.*$", "$1")) AS ?days)
+} ORDER BY DESC(?days)

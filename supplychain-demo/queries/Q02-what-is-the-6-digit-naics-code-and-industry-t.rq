@@ -1,0 +1,10 @@
+# Q02. What is the 6-digit NAICS code and industry title of every company?
+PREFIX iof: <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?company ?naicsCode ?industry WHERE {
+  ?c iof:classifies ?org ; iof:prescribedBy iof:NAICS2022Scheme ;
+     iof:designatedBy/iof:hasTextValue ?naicsCode ; rdfs:label ?industry .
+  iof:NAICSNationalIndustryLevel iof:categorizes ?c .
+  ?org a iof:BusinessOrganization ; rdfs:label ?company .
+} ORDER BY ?naicsCode

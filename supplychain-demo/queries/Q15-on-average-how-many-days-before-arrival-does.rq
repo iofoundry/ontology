@@ -1,0 +1,18 @@
+# Q15. On average, how many days before arrival does each supplier send its ASN? (ASN lead time = from the end of shipment preparation, when the ASN is output, to the end of transport.)
+PREFIX iof: <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX bfo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?supplier (COUNT(?asn) AS ?asns) (AVG(?leadDays) AS ?avgLeadDays) (MIN(?leadDays) AS ?minLeadDays) WHERE {
+  ?asn a iof:AdvanceShipmentNotice ; iof:isOutputOf ?prep ; iof:isAbout ?shp .
+  ?prep iof:hasAgent/rdfs:label ?supplier .
+  ?tp a iof:TransportProcess ; bfo:BFO_0000057 ?shp .
+  ?prep bfo:BFO_0000199 ?prepTR .
+  ?prepTR bfo:BFO_0000222/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?ps ;
+        bfo:BFO_0000224/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?issued .
+  ?tp bfo:BFO_0000199 ?tpTR .
+  ?tpTR bfo:BFO_0000222/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?departed ;
+        bfo:BFO_0000224/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?arrived .
+  BIND(xsd:integer(REPLACE(STR(?arrived - ?issued), "^.*[^0-9]([0-9]+)D.*$", "$1")) AS ?leadDays)
+} GROUP BY ?supplier ORDER BY ?supplier

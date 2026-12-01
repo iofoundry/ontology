@@ -1,0 +1,12 @@
+# Q04. How many companies are in each NAICS subsector (3-digit), and in which roles (supplier, customer, carrier)?
+PREFIX iof: <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?subsectorCode ?subsector (COUNT(DISTINCT ?org) AS ?companies) (GROUP_CONCAT(DISTINCT ?kind; separator=", ") AS ?roles) WHERE {
+  iof:NAICSSubSectorLevel iof:categorizes ?sub .
+  ?sub iof:classifies ?org ; rdfs:label ?subsector ; iof:designatedBy/iof:hasTextValue ?subsectorCode .
+  FILTER(STRLEN(?subsectorCode) = 3)   # IOF's chain 'categorizes o generalizes' also puts 6-digit codes under the subsector level
+  ?org a iof:BusinessOrganization .
+  VALUES (?cls ?kind) { (iof:Carrier "carrier") (iof:Customer "customer") (iof:Shipper "supplier") }
+  ?org a ?cls .
+} GROUP BY ?subsectorCode ?subsector ORDER BY ?subsectorCode

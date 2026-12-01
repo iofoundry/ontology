@@ -1,0 +1,21 @@
+# Q18. What does the supply network look like: for each supplier-buyer pair, how many purchase orders, how many lots, and how many kg?
+PREFIX iof: <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX bfo: <http://purl.obolibrary.org/obo/>
+PREFIX ex: <http://example.org/sc/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?supplier ?buyer (COUNT(DISTINCT ?po) AS ?purchaseOrders) (COUNT(DISTINCT ?lot) AS ?lots) (SUM(?kg) AS ?totalKg) WHERE {
+  ?rel a iof:SupplyRelationship ; iof:prescribedBy ?po ;
+       iof:dependsOnSupplier/rdfs:label ?supplier ;
+       iof:dependsOnBuyer/rdfs:label ?buyer ;
+       iof:dependsOnProduct ?lot .
+  ?po a iof:PurchaseOrder .
+  ?wm iof:occursAt ?ws ; iof:hasOutput ?wr .
+  ?ws a iof:ShipFromLocation .
+  ?wr iof:isAbout ?lot ; iof:describes ?w ; bfo:BFO_0000110 ?wv .
+  ?lot a iof:Lot .
+  ?w a ex:Weight .
+  ?wv iof:hasSimpleExpressionValue ?kg ; qudt:hasUnit unit:KiloGM .
+} GROUP BY ?supplier ?buyer ORDER BY ?supplier ?buyer

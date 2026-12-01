@@ -1,0 +1,19 @@
+# Q16. Trace lot LOT-20260003 from end to end: shipment, ASN, carrier, vehicle, ship-from GLN, ship-to location, receiver and goods receipt number.
+PREFIX iof: <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX bfo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?shipment ?asnNumber ?carrier ?vehicle ?shipFromGLN ?shipTo ?receiver ?goodsReceipt WHERE {
+  ?lot iof:designatedBy/iof:hasTextValue "LOT-20260003" .
+  ?tp a iof:TransportProcess ; bfo:BFO_0000057 ?shp ;
+      iof:startsAt ?from ; iof:endsAt ?to ; iof:hasAgent ?carrierOrg .
+  ?shp a iof:Shipment ; bfo:BFO_0000178 ?lot .
+  ?shp rdfs:label ?shipment .
+  ?carrierOrg rdfs:label ?carrier .
+  ?tp bfo:BFO_0000057 ?veh . ?veh a iof:PieceOfTransportEquipment ; rdfs:label ?vehicle .
+  ?from iof:designatedBy ?gln . ?gln a iof:GlobalLocationNumber ; iof:hasTextValue ?shipFromGLN .
+  ?to rdfs:label ?shipTo .
+  ?rcv a iof:ReceivingProcess ; bfo:BFO_0000057 ?shp ; iof:hasAgent/rdfs:label ?receiver .
+  ?gr a iof:GoodsReceipt ; iof:describes ?rcv ; iof:designatedBy/iof:hasTextValue ?goodsReceipt .
+  OPTIONAL { ?asn a iof:AdvanceShipmentNotice ; iof:isAbout ?shp ; iof:designatedBy/iof:hasTextValue ?asnNumber }
+}

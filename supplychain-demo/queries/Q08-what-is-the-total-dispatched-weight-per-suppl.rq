@@ -1,0 +1,18 @@
+# Q08. What is the total dispatched weight per supplier and product?
+PREFIX iof: <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX bfo: <http://purl.obolibrary.org/obo/>
+PREFIX ex: <http://example.org/sc/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?supplier ?product (COUNT(?lot) AS ?lots) (SUM(?kg) AS ?totalKg) WHERE {
+  ?wm iof:occursAt ?ws ; iof:hasOutput ?wr .
+  ?ws a iof:ShipFromLocation .
+  ?wr iof:isAbout ?lot ; iof:describes ?w ; bfo:BFO_0000110 ?wv .
+  ?lot a iof:Lot .
+  ?w a ex:Weight .
+  ?wv iof:hasSimpleExpressionValue ?kg ; qudt:hasUnit unit:KiloGM .
+  ?lot iof:ownedBy/rdfs:label ?supplier .
+  ?pc iof:classifies ?lot ; rdfs:label ?product .
+} GROUP BY ?supplier ?product ORDER BY DESC(?totalKg)

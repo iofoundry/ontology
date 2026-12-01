@@ -1,0 +1,10 @@
+# Q03. Which companies belong to the NAICS Manufacturing sector (31-33)? (Only 6-digit codes are asserted. IOF's 'specializes' axioms let the reasoner infer that the sector classifier 31-33 also classifies them.)
+PREFIX iof: <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?company ?naicsCode WHERE {
+  ?sector iof:designatedBy/iof:hasTextValue "31-33" ; iof:classifies ?org .
+  ?org a iof:BusinessOrganization ; rdfs:label ?company .
+  ?c iof:classifies ?org ; iof:designatedBy/iof:hasTextValue ?naicsCode .
+  iof:NAICSNationalIndustryLevel iof:categorizes ?c .
+} ORDER BY ?company

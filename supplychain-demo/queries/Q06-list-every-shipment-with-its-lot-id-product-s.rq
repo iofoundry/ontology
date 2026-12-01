@@ -1,0 +1,15 @@
+# Q06. List every shipment with its lot ID, product, supplier, ship-from location and ship-to location.
+PREFIX iof: <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX bfo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?shipment ?lotId ?product ?supplier ?shipFrom ?shipTo WHERE {
+  ?tp a iof:TransportProcess ; bfo:BFO_0000057 ?shp ;
+      iof:startsAt ?from ; iof:endsAt ?to ; iof:hasAgent ?carrierOrg .
+  ?shp a iof:Shipment ; bfo:BFO_0000178 ?lot .
+  ?shp rdfs:label ?shipment .
+  ?lot iof:designatedBy/iof:hasTextValue ?lotId ; iof:ownedBy/rdfs:label ?supplier .
+  ?pc iof:classifies ?lot ; rdfs:label ?product .
+  ?from a iof:ShipFromLocation ; rdfs:label ?shipFrom .
+  ?to a iof:ShipToLocation ; rdfs:label ?shipTo .
+} ORDER BY ?lotId

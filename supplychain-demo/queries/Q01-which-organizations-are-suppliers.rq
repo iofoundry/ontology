@@ -1,0 +1,8 @@
+# Q01. Which organizations are suppliers? (No one is asserted as a Supplier: the reasoner infers it from the supplier role. Carriers count too, because Carrier is a subclass of Supplier.)
+PREFIX iof: <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?supplier ?isCarrier WHERE {
+  ?s a iof:Supplier ; rdfs:label ?supplier .
+  BIND(EXISTS { ?s a iof:Carrier } AS ?isCarrier)
+} ORDER BY ?supplier

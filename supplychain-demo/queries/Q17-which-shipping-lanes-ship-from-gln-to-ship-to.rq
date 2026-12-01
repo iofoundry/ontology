@@ -1,0 +1,23 @@
+# Q17. Which shipping lanes (ship-from GLN to ship-to GLN) are used, with how many shipments and how much weight?
+PREFIX iof: <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX bfo: <http://purl.obolibrary.org/obo/>
+PREFIX ex: <http://example.org/sc/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?shipFrom ?fromGLN ?shipTo ?toGLN (COUNT(?shp) AS ?shipments) (SUM(?kg) AS ?totalKg) WHERE {
+  ?tp a iof:TransportProcess ; bfo:BFO_0000057 ?shp ;
+      iof:startsAt ?from ; iof:endsAt ?to ; iof:hasAgent ?carrierOrg .
+  ?shp a iof:Shipment ; bfo:BFO_0000178 ?lot .
+  ?wm iof:occursAt ?ws ; iof:hasOutput ?wr .
+  ?ws a iof:ShipFromLocation .
+  ?wr iof:isAbout ?lot ; iof:describes ?w ; bfo:BFO_0000110 ?wv .
+  ?lot a iof:Lot .
+  ?w a ex:Weight .
+  ?wv iof:hasSimpleExpressionValue ?kg ; qudt:hasUnit unit:KiloGM .
+  ?from a iof:ShipFromLocation ; rdfs:label ?shipFrom ; iof:designatedBy ?g1 .
+  ?g1 a iof:GlobalLocationNumber ; iof:hasTextValue ?fromGLN .
+  ?to a iof:ShipToLocation ; rdfs:label ?shipTo ; iof:designatedBy ?g2 .
+  ?g2 a iof:GlobalLocationNumber ; iof:hasTextValue ?toGLN .
+} GROUP BY ?shipFrom ?fromGLN ?shipTo ?toGLN ORDER BY DESC(?shipments)

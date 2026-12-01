@@ -1,0 +1,18 @@
+# Q12. Which road shipments were late (more than 5 days in transit), grouped by supplier?
+PREFIX iof: <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX iof-ind: <https://spec.industrialontologies.org/ontology/individual/>
+PREFIX bfo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?supplier (COUNT(?shp) AS ?lateShipments) (GROUP_CONCAT(?lotId; separator=", ") AS ?lots) WHERE {
+  ?tp a iof:TransportProcess ; bfo:BFO_0000057 ?shp ;
+      iof:startsAt ?from ; iof:endsAt ?to ; iof:hasAgent ?carrierOrg .
+  ?shp a iof:Shipment ; bfo:BFO_0000178 ?lot .
+  ?tp bfo:BFO_0000199 ?tpTR .
+  ?tpTR bfo:BFO_0000222/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?departed ;
+        bfo:BFO_0000224/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?arrived .
+  iof-ind:RoadTransportMode iof:classifies ?tp .
+  ?lot iof:designatedBy/iof:hasTextValue ?lotId ; iof:ownedBy/rdfs:label ?supplier .
+  FILTER(xsd:integer(REPLACE(STR(?arrived - ?departed), "^.*[^0-9]([0-9]+)D.*$", "$1")) > 5)
+} GROUP BY ?supplier ORDER BY DESC(?lateShipments)

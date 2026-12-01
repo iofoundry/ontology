@@ -1,0 +1,9 @@
+# Q19. How many trips did each vehicle make, and for which carrier?
+PREFIX iof: <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX bfo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?vehicle ?carrier (COUNT(DISTINCT ?tp) AS ?trips) WHERE {
+  ?v a iof:PieceOfTransportEquipment ; rdfs:label ?vehicle ; bfo:BFO_0000056 ?tp .
+  ?tp a iof:TransportProcess ; iof:hasAgent/rdfs:label ?carrier .
+} GROUP BY ?vehicle ?carrier ORDER BY DESC(?trips)

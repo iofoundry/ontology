@@ -1,0 +1,27 @@
+# Q20. Which suppliers delivered to Beta Motors' Detroit receiving dock in October 2026, which products, and how much weight?
+PREFIX iof: <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX bfo: <http://purl.obolibrary.org/obo/>
+PREFIX ex: <http://example.org/sc/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?supplier ?product (COUNT(?shp) AS ?deliveries) (SUM(?kg) AS ?totalKg) WHERE {
+  ?tp a iof:TransportProcess ; bfo:BFO_0000057 ?shp ;
+      iof:startsAt ?from ; iof:endsAt ?to ; iof:hasAgent ?carrierOrg .
+  ?shp a iof:Shipment ; bfo:BFO_0000178 ?lot .
+  ?tp bfo:BFO_0000199 ?tpTR .
+  ?tpTR bfo:BFO_0000222/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?departed ;
+        bfo:BFO_0000224/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?arrived .
+  ?wm iof:occursAt ?ws ; iof:hasOutput ?wr .
+  ?ws a iof:ShipFromLocation .
+  ?wr iof:isAbout ?lot ; iof:describes ?w ; bfo:BFO_0000110 ?wv .
+  ?lot a iof:Lot .
+  ?w a ex:Weight .
+  ?wv iof:hasSimpleExpressionValue ?kg ; qudt:hasUnit unit:KiloGM .
+  ?to rdfs:label "Beta Motors Detroit receiving dock" .
+  ?lot iof:ownedBy/rdfs:label ?supplier .
+  ?pc iof:classifies ?lot ; rdfs:label ?product .
+  FILTER(?arrived >= "2026-10-01T00:00:00"^^xsd:dateTime && ?arrived < "2026-11-01T00:00:00"^^xsd:dateTime)
+} GROUP BY ?supplier ?product ORDER BY ?supplier

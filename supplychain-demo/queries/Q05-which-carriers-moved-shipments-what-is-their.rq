@@ -1,0 +1,11 @@
+# Q05. Which carriers moved shipments, what is their NAICS code, which transport mode did they use, and how many shipments did each move?
+PREFIX iof: <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?carrier ?naicsCode ?mode (COUNT(?tp) AS ?shipments) WHERE {
+  ?tp a iof:TransportProcess ; iof:hasAgent ?c .
+  ?c a iof:Carrier ; rdfs:label ?carrier .
+  ?n iof:classifies ?c ; iof:designatedBy/iof:hasTextValue ?naicsCode .
+  iof:NAICSNationalIndustryLevel iof:categorizes ?n .
+  ?m a iof:TransportationModeClassifier ; iof:classifies ?tp ; rdfs:label ?mode . FILTER(LANG(?mode) != "")
+} GROUP BY ?carrier ?naicsCode ?mode ORDER BY ?carrier

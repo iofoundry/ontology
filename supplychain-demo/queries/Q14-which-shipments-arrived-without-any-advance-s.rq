@@ -1,0 +1,14 @@
+# Q14. Which shipments arrived without any advance shipment notice?
+PREFIX iof: <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX bfo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?shipment ?supplier ?shipTo WHERE {
+  ?tp a iof:TransportProcess ; bfo:BFO_0000057 ?shp ;
+      iof:startsAt ?from ; iof:endsAt ?to ; iof:hasAgent ?carrierOrg .
+  ?shp a iof:Shipment ; bfo:BFO_0000178 ?lot .
+  ?shp rdfs:label ?shipment .
+  ?lot iof:ownedBy/rdfs:label ?supplier .
+  ?to rdfs:label ?shipTo .
+  FILTER NOT EXISTS { ?asn a iof:AdvanceShipmentNotice ; iof:isAbout ?shp }
+}

@@ -1,0 +1,15 @@
+# Q13. Which advance shipment notices (ASNs) were issued: for which shipment, from which supplier, to which buyer, and when?
+PREFIX iof: <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX bfo: <http://purl.obolibrary.org/obo/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?asnNumber ?shipment ?supplier ?buyer ?issued WHERE {
+  ?asn a iof:AdvanceShipmentNotice ; iof:designatedBy/iof:hasTextValue ?asnNumber ;
+       iof:isAbout ?shp , ?s , ?b ; iof:isOutputOf ?prep .
+  ?shp a iof:Shipment ; rdfs:label ?shipment .
+  ?s a iof:Shipper ; rdfs:label ?supplier .
+  ?b a iof:Buyer ; rdfs:label ?buyer .
+  ?prep bfo:BFO_0000199 ?prepTR .
+  ?prepTR bfo:BFO_0000222/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?prepStart ;
+        bfo:BFO_0000224/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?issued .
+} ORDER BY ?issued

@@ -1,0 +1,18 @@
+# Q09. What total weight did each customer receive, according to the weighing done in the appraisal at its ship-to location?
+PREFIX iof: <https://spec.industrialontologies.org/ontology/construct/>
+PREFIX bfo: <http://purl.obolibrary.org/obo/>
+PREFIX ex: <http://example.org/sc/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?customer (COUNT(?lot) AS ?lots) (SUM(?rkg) AS ?receivedKg) WHERE {
+  ?rm iof:occursAt ?rs ; iof:hasOutput ?rr .
+  ?rs a iof:ShipToLocation .
+  ?rr iof:isAbout ?lot ; iof:describes ?w2 ; bfo:BFO_0000110 ?rv .
+  ?lot a iof:Lot .
+  ?w2 a ex:Weight .
+  ?rv iof:hasSimpleExpressionValue ?rkg ; qudt:hasUnit unit:KiloGM .
+  ?rcv a iof:LogisticsReceivingProcess ; bfo:BFO_0000117 ?rm ; iof:hasAgent ?c .
+  ?c a iof:Customer ; rdfs:label ?customer .
+} GROUP BY ?customer ORDER BY ?customer
