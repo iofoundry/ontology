@@ -4,7 +4,7 @@
 data. The old v1 demo data was removed and replaced. To use the queries, open
 **SPARQL** in GraphDB, paste in a file from `queries/`, and click Run.
 
-## GraphDB tips (read this first)
+## GraphDB tips 
 
 - **Turn on "Include inferred data".** It is the `>>` toggle above the SPARQL results. Almost every query (all except Q02 and Q15) returns nothing when it is off, because classes such as Supplier and links such as `ownedBy` ↔ `owns` only exist after reasoning.
 - **Clear the SPARQL box before pasting a query.** Select all (Cmd+A) and delete first. If you paste on top of an old query, the PREFIX lines appear twice and GraphDB reports a duplicate or malformed PREFIX error.
