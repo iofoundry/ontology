@@ -1,8 +1,6 @@
 # IOF Supply Chain Demo: 20 competency queries
 
 
-
-
 ## What's in this folder
 
 | File | What it is |
@@ -13,7 +11,7 @@
 | `make_queries.py` | the script that writes the 20 query files |
 | `iof-supplychain-ontology-202604.ttl` | the whole ontology -BFO-Core-SC- in one file` |
 
-The ontology file is the same as before: `../iof-graphdb-demo/1-iof-supplychain-ontology-202604.ttl`.
+
 
 ## The data, in one paragraph
 
