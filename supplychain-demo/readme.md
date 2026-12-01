@@ -41,7 +41,7 @@ All data individuals use the prefix `ex: <http://example.org/sc/>`.
 | Per shipment *n* (1 to 24) | `ex:lot`*n*, `ex:lot`*n*`_weight`, `ex:shipment`*n*, `ex:shipmentPrep`*n*, `ex:transport`*n*, `ex:departure`*n*, `ex:arrival`*n*, `ex:asn`*n*, `ex:receiving`*n*, `ex:weighing`*n*, `ex:appraisal`*n*, `ex:goodsReceipt`*n* |
 | Per order *k* (1 to 10) | `ex:po`*k*, `ex:supplyRel`*k* |
 
-For example, to see everything about Acme Steel: `DESCRIBE <http://example.org/sc/acmeSteel>`.
+For example, to see everything about Acme Steel: `DESCRIBE <http://example.org/sc/acmeSteel>` (in GraphDB SPARQL tab).
 
 ## How each requirement is modelled (only IOF/BFO properties)
 
