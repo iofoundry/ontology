@@ -1,15 +1,39 @@
 # IOF Supply Chain Demo: 20 competency queries
 
-**Already loaded:** your GraphDB repository **IOF-SC** already holds this
+**Note:** your GraphDB repository **IOF-SC** already holds this
 data. The old v1 demo data was removed and replaced. To use the queries, open
 **SPARQL** in GraphDB, paste in a file from `queries/`, and click Run.
 
-## GraphDB tips 
+## Setting up GraphDB (first time)
 
-- **Turn on "Include inferred data".** It is the `>>` toggle above the SPARQL results. Almost every query (all except Q02 and Q15) returns nothing when it is off, because classes such as Supplier and links such as `ownedBy` ↔ `owns` only exist after reasoning.
-- **Clear the SPARQL box before pasting a query.** Select all (Cmd+A) and delete first. If you paste on top of an old query, the PREFIX lines appear twice and GraphDB reports a duplicate or malformed PREFIX error.
-- **Don't re-import old files.** IOF-SC already holds the ontology and the current v2 data. Importing `2-supplychain-data.ttl` (v1) or an older copy of the v2 file adds stale triples, for example the old "kilogram" classifier, and inflates the query counts. If you need to start fresh, follow "If you ever need to reload" at the end.
-- Each query file starts with a `# Qnn.` comment that states the question in plain English.
+You need GraphDB Desktop (free edition) installed. Open it, and the Workbench opens in your browser at http://localhost:7200.
+
+### 1. Create a repository with reasoning on
+- Go to **Setup → Repositories → Create new repository → GraphDB Repository**.
+- **Repository ID:** `IOF-SC`
+- **Ruleset:** `OWL2-RL (Optimized)`. This is the setting that turns on reasoning. You can't change it later without recreating the repository.
+- Leave the other settings as they are and click **Create**.
+- Select **IOF-SC** from the repository menu in the top right.
+
+### 2. Import the two files, once
+- Go to **Import → Upload RDF files** and pick both files:
+  - `1-iof-supplychain-ontology-202604.ttl`, the ontology
+  - `2-supplychain-data-v2.ttl`, the data
+- Tick both and click **Import**. Keep the target as the **default graph**.
+- Wait for a green ✓ next to each. Uploading alone isn't enough. The files must show as imported.
+- Import each file only once. Importing an old or duplicate file adds stale data and inflates the counts. To start over, delete the repository and repeat steps 1 and 2.
+
+### 3. Run a query
+- Open a file from `queries/` in a text editor. Each starts with a `# Qnn.` line that states the question in plain English.
+- Go to **SPARQL**, click in the box, press **Cmd+A** (Ctrl+A on Windows), then **Delete** so it's empty.
+- Paste the whole file and click **Run**. If the old text is left in, the PREFIX lines appear twice and you get a duplicate or malformed PREFIX error.
+
+### 4. Turn on "Include inferred data"
+- It's the `>>` toggle above the results, and it must be highlighted.
+- When it's off, almost every query returns nothing. Only Q02 and Q15 work without it. The data never says "Supplier" directly. The reasoner works it out from roles, and also adds the reverse links, such as `owns` from `ownedBy`.
+
+### Quick check
+Run Q01 and you should see 4 suppliers. If you get 0 rows, check that IOF-SC is selected, both files show ✓, and the `>>` toggle is on.
 
 ## What's in this folder
 
