@@ -7,7 +7,7 @@
 
 | File | What it is |
 |---|---|
-| `2-supplychain-data-v2.ttl` | the new dataset: 24 shipments, about 5,300 triples |
+| `supplychain-data-v2.ttl` | the new dataset: 24 shipments, about 5,300 triples |
 | `queries/Q01 … Q20.rq` | 20 queries. The first line of each is the question in plain English |
 | `generate_data.py` | the script that builds the data (Python + rdflib) |
 | `make_queries.py` | the script that writes the 20 query files |
