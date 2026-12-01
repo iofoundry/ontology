@@ -1,207 +1,140 @@
-# IOF Supply Chain Demo: 20 competency queries
+![Industrial Ontologies Foundry](https://cdn.shopify.com/s/files/1/0715/9303/4025/files/IOF_240x240.png?v=1678423553)
 
-**Note:** your GraphDB repository **IOF-SC** already holds this
-data. The old v1 demo data was removed and replaced. To use the queries, open
-**SPARQL** in GraphDB, paste in a file from `queries/`, and click Run.
+# Industrial Ontologies Foundry
 
+The IOF (The Industrial Ontologies Foundry) is a unit of [OAGi](https://OAGi.org) (Open Applications Group), a non-profit organization with the mission to reduce the cost of integration by developing inter-operable, cross-functional, cross-industry, data-model-driven, and extensible standards to meet the challenge of a rapidly-changing global digital economy. 
 
+IOF's mission is to create a suite of ontologies intended to support digital manufacturing by facilitating cross-system data integration within the factory and across an enterprise; in commerce between suppliers, manufacturers, customers, and other trading partners; and throughout the various stages of the product life cycle. The IOF ontologies consist of a common mid-level ontology, "Core," and several domain specific ontologies.
 
-## What's in this folder
+The IOF Core Ontology resides at  the top of this suite from an architectural perspective and contains terms found in several operational areas of manufacturing. Additionally, the architectural approach chosen by the IOF is to base all of its ontologies on a single foundational or top-level ontology–for which the IOF chose the [Basic Formal Ontology](https://basic-formal-ontology.org/bfo-2020.html) or BFO. The Core Ontology contains many intermediate-level terms that derive from BFO and from which the IOF ontologies derive domain industry terms. Core intermediate-level terms are often domain independent–meaning one can find them in other industries and fields, such as in the banking, insurance, and healthcare industries, or the sciences, as in the physics, chemistry, and biology domains. 
 
-| File | What it is |
-|---|---|
-| `2-supplychain-data-v2.ttl` | the new dataset: 24 shipments, about 5,300 triples |
-| `queries/Q01 … Q20.rq` | 20 queries. The first line of each is the question in plain English |
-| `generate_data.py` | the script that builds the data (Python + rdflib) |
-| `make_queries.py` | the script that writes the 20 query files |
+# How Status is Specified for IOF Ontologies and Constructs
 
-The ontology file is the same as before: `../iof-graphdb-demo/1-iof-supplychain-ontology-202604.ttl`.
+IOF uses Maturity Level to describe the status of its ontological content. The following are the definitions and usage guide for the Maturity Level (excerpt from [IOF Annotation Vocabulary Guide v2.1](https://oagiscore.atlassian.net/wiki/spaces/IOF/pages/4532142081/IOF+Annotation+Property+Guide+V2.1#Maturity). Note that access to the guide may require [IOF membership](https://industrialontologies.org/participation-request/)):
+ 
+> Note: the term _construct_ is inclusive of both classes and properties. 
 
-## The data, in one paragraph
+* **maturity** – `iof-av:maturity`
+ 
+  * The annotation property used to indicate the development status of a resource such as an ontology or a construct
 
-Three suppliers (Acme Steel, Nordic Alloys and Delta Plastics) ship steel coil,
-aluminium sheet and polymer pellets to two buyers (Beta Motors and Gamma
-Appliances) under 10 purchase orders. FastFreight Logistics moves the goods by
-road with three trucks, and OceanLink Shipping moves Nordic's goods by sea. Each
-lot is weighed at the ship-from plant and weighed again in the receiving
-appraisal at the ship-to dock. 22 of the 24 shipments have an ASN, and a few lots
-lose weight in transit.
+  * IOf uses the following values when specifying the maturity:
 
-## Key individuals (IRIs you can use in your own queries)
+      * `iof-av:Released`
 
-All data individuals use the prefix `ex: <http://example.org/sc/>`.
+        * Will not be removed from the ontology for a reasonable length of time
 
-| Thing | IRI |
-|---|---|
-| Suppliers | `ex:acmeSteel`, `ex:nordicAlloys`, `ex:deltaPlastics` |
-| Buyers | `ex:betaMotors`, `ex:gammaAppliances` |
-| Carriers | `ex:fastFreight` (road), `ex:oceanLink` (sea) |
-| Vehicles | `ex:truck1`, `ex:truck2`, `ex:truck3`, `ex:vessel1` (MV Nordic Star) |
-| Ship-from sites | `ex:site_pittsburgh`, `ex:site_oslo`, `ex:site_houston` |
-| Ship-to sites | `ex:site_detroit`, `ex:site_louisville` |
-| Product classifiers | `ex:product_steelCoil`, `ex:product_aluminiumSheet`, `ex:product_polymerPellets` |
-| NAICS classifiers | `ex:naics_331110`, `ex:naics_331`, `ex:naics_31_33`, … |
-| Unit | `unit:KiloGM` = `<http://qudt.org/vocab/unit/KiloGM>` |
-| Per shipment *n* (1 to 24) | `ex:lot`*n*, `ex:lot`*n*`_weight`, `ex:shipment`*n*, `ex:shipmentPrep`*n*, `ex:transport`*n*, `ex:departure`*n*, `ex:arrival`*n*, `ex:asn`*n*, `ex:receiving`*n*, `ex:weighing`*n*, `ex:appraisal`*n*, `ex:goodsReceipt`*n* |
-| Per order *k* (1 to 10) | `ex:po`*k*, `ex:supplyRel`*k* |
+        * Indicates an ontology or construct that is considered to be stable and mature from a development perspective
 
-For example, to see everything about Acme Steel: `DESCRIBE <http://example.org/sc/acmeSteel>`.
+        * Release notes will be provided for any changes concerning released content, and any revisions will be backward compatible with the prior version to the degree possible
 
-## How each requirement is modelled (only IOF/BFO properties)
+      * `iof-av:Provisional`
 
-**Weight is a quality of the material entity**
-```
-lot --hasQuality--> lot_weight (ex:Weight, subclass of bfo:quality)
-weighing (MeasurementProcess, occursAt ship-from site) --hasOutput--> record
-record (MeasurementInformationContentEntity) --isAbout--> lot
-                                             --describes--> lot_weight
-                                             --has continuant part at all times--> value
-value (MeasuredValueExpression) --isMeasuredValueOfAtSomeTime--> lot_weight
-                                --hasSimpleExpressionValue--> 4500.0
-                                --qudt:hasUnit--> unit:KiloGM   (QUDT unit, symbol "kg")
-```
-At the ship-to dock, the same pattern is used inside an `AppraisalProcess`, which is part of the `LogisticsReceivingProcess` and outputs a `GoodsReceipt`.
+        * Indicates an ontology or construct that is considered to be under development
 
-**NAICS (6-digit) as classifiers**
-```
-naics_331110 (NAICSClassifier) --classifies--> Acme Steel
-             --prescribedBy--> iof:NAICS2022Scheme
-             --designatedBy--> NAICSCodeIdentifier "331110"
-             --specializes--> naics_331 --specializes--> naics_31_33
-iof:NAICSNationalIndustryLevel --categorizes--> naics_331110
-```
-Codes: Acme Steel 331110, Nordic Alloys 331315, Delta Plastics 325211,
-Beta Motors 336110, Gamma Appliances 335220, FastFreight 484121, OceanLink 483111.
+        * Provisional content is subject to change and may change substantially before release. IOF users should be aware that it is not dependable but could be used for reference and as the basis for further work
 
-**Advance shipment notice**
-```
-asn (AdvanceShipmentNotice) --isAbout--> shipment, supplier, buyer
-                            --isOutputOf--> shipment preparation process
-shipment preparation process --precedes--> arrival process (part of the transport)
-```
+## Aggregation Files
 
-**Ship-from / ship-to locations:** these are `GeospatialSite`s with a `ShipFromLocationRole` or `ShipToLocationRole`. Each one is the site (`occursAt`) of the shipment preparation process or the receiving process, and is designated by a `GlobalLocationNumber` prescribed by `iof-ind:GLNScheme`.
+All IOF domains provide an `AboutIOFDev` and `AboutIOFProd` aggregation files, which import the modules whose maturity is (respectively) Provisional and Released or Released only. 
 
-**Time:** a process `occupies temporal region` an interval. The interval `has first/last instant` instants, and each instant `hasValueExpressionAtAllTimes` a `TemporalInstantValueExpression` with `hasDateTimeInstantValue`.
+# Current Ontology Status
 
-**Unit of measure (kg) with QUDT.** The number and its unit sit on the same value expression. `iof:hasSimpleExpressionValue` holds the number, and `qudt:hasUnit` points to the QUDT unit individual `unit:KiloGM`, whose `qudt:symbol` is "kg". To get the unit symbol in a query, use `?value qudt:hasUnit/qudt:symbol ?unit` (as in Q07). Earlier versions used a "kilogram" `Classifier`; that has been removed.
+The status of each ontology and construct is declared within the ontology files themselves via the `iof-av:maturity` annotation property (see [How Status is Specified](#how-status-is-specified-for-iof-ontologies-and-constructs) above). The maturity asserted in each file is the authoritative source; the summary below reflects those assertions for this release.
 
-**Product type as a Classifier (e.g. "steel coil").** In IOF, a `Classifier` is an information content entity that `classifies` things. It stands for a *kind* of thing, the way a UNSPSC commodity code does: every member of the set it designates is an instance of that kind. It is not an identifier for one particular lot.
-```
-ex:product_steelCoil (iof:Classifier, label "steel coil") --classifies--> ex:lot1, ex:lot2, …
-ex:lot1 --designatedBy--> LotIdentifier "LOT-20260001"     (this is the ID of one specific lot)
-```
-So "which lots are steel coil?" is `ex:product_steelCoil iof:classifies ?lot`, and "what is this lot's ID?" goes through `designatedBy`/`hasTextValue`. NAICS codes work the same way for companies, and transport-mode classifiers (`iof-ind:RoadTransportMode`, `iof-ind:MaritimeTransportMode`) work the same way for transport processes.
+## Released Ontologies
 
-**Ownership: `iof:owns` and its inverse `iof:ownedBy`.** `owns` goes from a person or business organization to the independent continuant it legally holds. `ownedBy` goes from the material entity to the owner. The ontology declares `ownedBy owl:inverseOf owns`, so you only need to state one direction and the reasoner adds the other.
-```
-asserted:  ex:lot1 --ownedBy--> ex:acmeSteel          inferred:  ex:acmeSteel --owns--> ex:lot1
-asserted:  ex:acmeSteel --owns--> ex:shipment1        inferred:  ex:shipment1 --ownedBy--> ex:acmeSteel
-```
-With "Include inferred data" on, you can query in whichever direction you like.
+* `core/Core` **[Released]**
+  >  The IOF Core Ontology contains notions found to be common across multiple manufacturing domains. The ontology utilizes the Basic Formal Ontology or BFO as a top-level ontology but also borrows terms from various domain-independent or mid-level ontologies. The purpose of the ontology is to serve as a foundation for ensuring consistency and interoperability across various domain-specific reference ontologies the IOF publishes.
+  * `core/meta/AnnotationVocabulary` **[Released]**
+    > The IOF Annotation Vocabulary provides a set of OWL annotation properties for annotating IOF or other content with metadata to facilitate user and ontology developer understanding.	
+  * `commonstocoremapping/MappingCommonsToIOF` **[Released]**
+    > This ontology maps the OMG Common Ontologies concepts related to the notion of Identifier to those of IOF Core. Specifically, the OMG ontologies Collections, Designators and Identifiers are mapped to the IOF Core.
 
-**Departure and arrival times.** A time is not a literal on the transport itself. The transport process occupies a temporal region (an interval). The departure time is that interval's *first instant* and the arrival time is its *last instant*. Each instant has a value expression that holds the actual `xsd:dateTime`.
-```
-ex:transport1 (iof:TransportProcess)
-   --bfo:occupies temporal region (BFO_0000199)--> ex:transport1_interval (bfo:one-dimensional temporal region, BFO_0000038)
-       --bfo:has first instant (BFO_0000222)--> ex:transport1_start (bfo:temporal instant, BFO_0000203)
-             --iof:hasValueExpressionAtAllTimes--> ex:transport1_start_value (iof:TemporalInstantValueExpression)
-                   --iof:hasDateTimeInstantValue--> "2026-10-26T08:00:00"^^xsd:dateTime     ← departure
-       --bfo:has last instant (BFO_0000224)--> ex:transport1_end
-             --iof:hasValueExpressionAtAllTimes--> ex:transport1_end_value
-                   --iof:hasDateTimeInstantValue--> "2026-10-31T12:00:00"^^xsd:dateTime     ← arrival
-```
-In SPARQL (with `PREFIX bfo: <http://purl.obolibrary.org/obo/>`, as in the query files):
-```sparql
-?tp bfo:BFO_0000199 ?iv .
-?iv bfo:BFO_0000222/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?departed ;
-    bfo:BFO_0000224/iof:hasValueExpressionAtAllTimes/iof:hasDateTimeInstantValue ?arrived .
-```
-The transport also has a `DepartureProcess` and an `ArrivalProcess` as occurrent parts (`ex:departure1`, `ex:arrival1`), which occur at the ship-from and ship-to sites. Every other process (shipment preparation, weighing, receiving) uses the same interval pattern for its times.
+    > The purpose of this ontology is to ensure interoperability with the listed OMG Ontologies and to enable users of IOF Core to utilize OMG constructs around identifiers that are currently lacking within the IOF Core.
+  * `commonstocoremapping/meta/MappingAnnotationVocabularyToCommons.rdf` **[Released]**
+    > The IOF Mapping Annotation Vocabulary to Commons maps the AV to the Object Management Group (OMG)&apos;s Annotation Vocabulary provided in the Commons Ontology Library. The Commons Annotation Vocabulary is a subset of what is included in the IOF AV, but is used across a number of OMG and other emerging standards and thus the mapping makes it easier to use other Commons library ontologies in an IOF context.
+* `maintenance/Maintenance` **[Released]**
+  > The purpose of this IOF Maintenance Reference ontology is to support semantic interoperability through the use of modular ontologies in the maintenance domain. This Ontology contains terms identified as common in a number of application ontologies for maintenance management, maintenance procedures, asset failure, and failure modes and effects analysis. The ontology is based on the IOF Core Ontology.
+* `supplychain/SupplyChain` **[Released]**
+  > Supply Chain Reference Ontology (SCRO) aims to extend the IOF Core with the constructs (classes and properties) related to the domain of supply chain and logistics. The purpose of the ontology is to serve as a foundation for ensuring consistency and interoperability across various supply chain and logistics application ontologies.
+* `productionplanning/ProductionPlanning` **[Released]**
+  > The IOF Production Planning Ontology is a domain reference ontology for process and production planning activities across manufacturing industries, including discrete, process, batch, and biomanufacturing. It provides upper-level terms related to planning — specifications, artifacts (e.g., production machines and tools), and processes — from which users may derive domain- or company-specific application ontologies.
+* `certification/Certification` **[Released]**
+  > The IOF Certification Ontology extends IOF Core with constructs for representing certification — certificates, the entities they attest to, and the parties and processes involved in issuing them.
 
-**Roles → inferred classes:** suppliers have supplier and consignor roles, so they're inferred as Supplier and Shipper. Buyers have customer, buyer, consignee and recipient roles, so they're inferred as Customer, Buyer and Consignee. Carriers have a transportation service provider role, so they're inferred as Carrier. Trucks and the vessel have transport equipment and means of transport roles, so they're inferred as PieceOfTransportEquipment.
+## Biopharmaceutical Manufacturing Ontologies (`biopharma`)
 
-## Things I had to decide
+The biopharma suite is a set of modular ontologies covering biopharmaceutical manufacturing (described in more detail [below](#biopharmaceutical-manufacturing-ontologies)). Individual modules carry their own maturity assertion:
 
-- **`ex:Weight`:** IOF 202604 has no weight or mass class, so I added one class, `ex:Weight ⊑ bfo:quality`. No new properties were added.
-- **Unit:** IOF has no unit property, so the value expression uses QUDT: `qudt:hasUnit unit:KiloGM` (http://qudt.org/schema/qudt/hasUnit, http://qudt.org/vocab/unit/KiloGM). `qudt:hasUnit` is defined in the repo's `cache/QUDT/SCHEMA_QUDT-v2.1.rdf`; the QUDT unit vocabulary is not in the repo, so the data declares `unit:KiloGM` (type `qudt:Unit`, label "Kilogram", `qudt:symbol "kg"`). Q07 reads the symbol via `qudt:hasUnit/qudt:symbol`.
-- **GLN numbers:** these are made up, but have the right length.
-- **Ownership:** each lot is `ownedBy` its supplier and each shipment is owned by (`owns`) its supplier, as at dispatch. Transfer of ownership to the buyer over time isn't modelled.
+* **[Released]** modules: `BiopharmaAgent`, `BiopharmaEquipment`, `BiopharmaManufacturingExecution`, `BiopharmaMaterial`, `BiopharmaMaterialProcurementAndStorage`, `BiopharmaMonitoringAndControl`, `BiopharmaParameter`, `BiopharmaReferenceOntologyAttributes`, `MolecularEntity`, `ManufacturingSystemOrganization`, `Recipe` (with `RecipeProceduralOccurrenceClassificationUtility` and `RecipeProcessOccurrenceClassificationUtility`), and `TargetsLimitsRanges`.
+* **[Provisional]** modules: `BiopharmaDeviationManagement`, `BiopharmaRiskManagement`, `BiopharmaMaterialTesting`, `BiopharmaManufacturingProcessLifecycle`, `DesignOfExperiments`, and `Statistics`.
 
-## Things the reasoner revealed about IOF (worth knowing when you write queries)
+## Provisional Ontologies
 
-- `classifies` has a chain axiom (`generalizes ∘ classifies`). Only the 6-digit code is asserted, but the subsector (331) and sector (31-33) classifiers also *classify* the company after reasoning. Q03 relies on this.
-- `categorizes` has a chain axiom (`categorizes ∘ generalizes`). As a result, `NAICSSubSectorLevel` also categorizes every 6-digit code under it. Q04 filters on the code length because of this.
-- The transport-mode individuals have a numeric `skos:altLabel` (e.g. "3.0"). Under OWL-RL it becomes an `rdfs:label` too, so the queries keep only the English label.
+* `productservicesystem/ProductServiceSystem` **[Provisional]**
+  > A reference ontology for enhancing the engineering of Product Service Systems (PSS) in manufacturing by modelling the aspects that affect a PSS across its life cycle — product, service, involved agents and organizations, resources, requirements, design and plan specifications, and PSS business processes. The current module focuses on the manufacturing industry, with extension to other sectors planned.
+  * `productservicesystem/Sensor` **[Provisional]**
+    > This module contains terms and relations necessary for representing basic sensor entities and observations made by the sensors. The ontology is based on the IOF Core Ontology.
 
-## The 20 questions (tested in your GraphDB with inference on)
+## Reasoner
 
-| # | Question | Rows | Needs reasoning? |
-|---|---|---|---|
-| Q01 | Which organizations are suppliers? | 5 | yes |
-| Q02 | 6-digit NAICS code and title of every company | 7 | no |
-| Q03 | Companies in NAICS sector 31-33 (Manufacturing) | 5 | yes |
-| Q04 | Companies per NAICS subsector, and their roles | 6 | yes |
-| Q05 | Carriers, NAICS code, transport mode, shipments moved | 2 | yes |
-| Q06 | Every shipment: lot ID, product, supplier, ship-from, ship-to | 24 | yes |
-| Q07 | Dispatch weight of each lot and when it was weighed | 24 | yes |
-| Q08 | Total dispatched weight per supplier and product | 3 | yes |
-| Q09 | Total received weight per customer (receiving appraisal) | 2 | yes |
-| Q10 | Lots that lost more than 1% of weight in transit | 3 | yes |
-| Q11 | Transit days per shipment and mode | 24 | yes |
-| Q12 | Late road shipments (more than 5 days) by supplier | 2 | yes |
-| Q13 | ASNs: number, shipment, supplier, buyer, issue time | 22 | yes |
-| Q14 | Shipments that arrived without an ASN | 2 | yes |
-| Q15 | Average ASN lead time per supplier | 3 | no |
-| Q16 | End-to-end trace of lot LOT-20260003 | 1 | yes |
-| Q17 | Shipping lanes (ship-from GLN to ship-to GLN), shipments, kg | 6 | yes |
-| Q18 | Supply network: supplier to buyer, POs, lots, kg | 6 | yes |
-| Q19 | Trips per vehicle and carrier | 4 | yes |
-| Q20 | Who delivered to the Beta Motors Detroit dock in October 2026 | 3 | yes |
+IOF ontologies, provisional and released, have been verified to be logically consistent and satisfiable with the HermiT reasoner in Protégé.
 
-"Needs reasoning" means the query returns nothing when GraphDB's
-**Include inferred data** (`>>`) toggle is off.
+# Biopharmaceutical Manufacturing Ontologies
 
-## Setting up GraphDB (first time)
+The Biopharmaceutical Manufacturing Ontologies (`biopharma`) are a suite of modular ontologies containing notions found to be common across biopharmaceutical manufacturing. They were initially developed as the National Institute for Innovation in Manufacturing Biopharmaceuticals (NIIMBL) Ontology and transferred to the IOF under the MIT license.
 
-You need GraphDB Desktop (free edition) installed. Open it, and the Workbench opens in your browser at http://localhost:7200.
+The suite uses the IOF Core Ontology as its mid-level ontology and the Quantities, Units, Dimensions and Types (QUDT) ontologies for consistent representation of unit–value pairs. The modules are designed to be used together or independently depending on the application. Their maturity is a mix of Released and Provisional (see [Current Ontology Status](#current-ontology-status)); the suite as a whole remains under active development.
 
-### 1. Create a repository with reasoning on
-- Go to **Setup → Repositories → Create new repository → GraphDB Repository**.
-- **Repository ID:** `IOF-SC`
-- **Ruleset:** `OWL2-RL (Optimized)`. This is the setting that turns on reasoning. You can't change it later without recreating the repository.
-- Leave the other settings as they are and click **Create**.
-- Select **IOF-SC** from the repository menu in the top right.
+The suite includes the following modules:
 
-### 2. Import the two files, once
-- Go to **Import → Upload RDF files** and pick both files:
-  - `1-iof-supplychain-ontology-202604.ttl`, the ontology
-  - `2-supplychain-data-v2.ttl`, the data
-- Tick both and click **Import**. Keep the target as the **default graph**.
-- Wait for a green ✓ next to each. Uploading alone isn't enough. The files must show as imported.
-- Import each file only once. Importing an old or duplicate file adds stale data and inflates the counts. To start over, delete the repository and repeat steps 1 and 2.
+* **Agent**  **[Released]** — types of agents (actors) in biopharmaceutical manufacturing, including human actors, engineered systems, and organizations.
+* **Equipment**  **[Released]**— equipment types, their properties (qualities, capabilities, and functions), and equipment specification and validation (methods, testing, reporting).
+* **Manufacturing Execution**  **[Released]** — the actual occurrences of manufacturing processes with respect to recipes.
+* **Material**  **[Released]** — material types and their associated properties, including usages in operations (e.g., consumable, process intermediate, final product).
+* **Material Procurement & Storage**  **[Released]** — tracking and tracing of materials, connecting process control to raw material procurement and supporting regulatory compliance.
+* **Material Testing** **[Provisional]** — testing activities that determine whether a material is acceptable for its intended use, linking testing processes, analytical evidence, specifications, acceptance criteria, and out-of-specification results.
+* **Monitoring & Control**  **[Released]** — planning and execution of monitoring and/or control at both laboratory and manufacturing scale.
+* **Parameter**  **[Released]** — process intermediate and product quality attributes, process indicators, and process parameters.
+* **Targets, Limits & Ranges**  **[Released]** — value-expression constructs for prescribed values, intervals, and thresholds (target values and ranges, setpoints) used in process control, quality control, and material conformance.
+* **Recipe**  **[Released]** — the hierarchical and temporally sequenced operations and actions that comprise a recipe, and its maturation from a general recipe to a batch-specific instance recipe (with procedural- and process-occurrence classification utilities).
+* **Manufacturing System Organization**  **[Released]** — the physical spaces where processing and storage occur, represented as bounded, potentially hierarchical locations.
+* **Molecular Entity**  **[Released]** — selected molecular entities, including molecular entity populations and roles, chemical residues and moieties, biological sequences, and proteins.
+* **Manufacturing Process Lifecycle**  **[Provisional]** — how manufacturing processes are designed, characterized, qualified, validated, and monitored over time.
+* **Deviation Management**  **[Provisional]** — deviations from approved plans, procedures, requirements, limits, and ranges, and how deviation events are documented and handled.
+* **Risk Management**  **[Provisional]** — how risks are identified, analyzed, evaluated, controlled, communicated, and reviewed.
+* **Statistics**  **[Provisional]** — statistical models and analyses that quantify variation, effects, and quality; integrates concepts from STATO within the IOF framework.
+* **Design of Experiments**  **[Provisional]** — extends the Statistics module with constructs for design of experiments, including study design objectives, factor-level combinations, and design points.
+* **Reference Ontology Attributes**  **[Released]** — annotation constructs specific to the biopharma reference ontology suite.
 
-### 3. Run a query
-- Open a file from `queries/` in a text editor. Each starts with a `# Qnn.` line that states the question in plain English.
-- Go to **SPARQL**, click in the box, press **Cmd+A** (Ctrl+A on Windows), then **Delete** so it's empty.
-- Paste the whole file and click **Run**. If the old text is left in, the PREFIX lines appear twice and you get a duplicate or malformed PREFIX error.
+See the [biopharma README](biopharma/README.md) for further detail.
 
-### 4. Turn on "Include inferred data"
-- It's the `>>` toggle above the results, and it must be highlighted.
-- When it's off, almost every query returns nothing. Only Q02 and Q15 work without it. The data never says "Supplier" directly. The reasoner works it out from roles, and also adds the reverse links, such as `owns` from `ownedBy`.
+# Installing / Getting started
 
-### Quick check
-Run Q01 and you should see 4 suppliers. If you get 0 rows, check that IOF-SC is selected, both files show ✓, and the `>>` toggle is on.
+The minimal setup you need, short of reading raw XML, is a suitable ontology viewer or editing tool, installed on your client machine. IOF recommends a desktop version of the open-source tool [Protégé](https://protege.stanford.edu/), but other open source and commercial tools are known to work as well. The repository for this ontology includes the necessary files for opening the ontology in Protégé without warnings and errors. The same is not guaranteed for other tools.
 
-## If you ever need to reload (for example, in a new repository)
+To load all the ontologies, load the `AboutIOFProd` aggregation file for released ontologies, or the `AboutIOFDev` aggregation file for both provisional and released ontologies. The aggregation files are located in the root directory.
 
-1. In GraphDB, go to **Setup → Repositories → Create new repository → GraphDB Repository**. Set the ID to anything you like and the ruleset to **OWL2-RL (Optimized)**, then click Create.
-2. Select that repository in the top right.
-3. Go to **Import → Upload RDF files** and pick both
-   `1-iof-supplychain-ontology-202604.ttl` and `2-supplychain-data-v2.ttl`.
-4. **Tick both files and click Import.** Uploading alone doesn't load them. Wait for the green ✓. The data file takes about 5 minutes because GraphDB runs reasoning.
-5. Go to **SPARQL**, check that the `>>` toggle is on, then paste a query and click Run.
+# Getting Involved
 
-To regenerate the data with a different size: `N_POS=20 python generate_data.py my-data.ttl`.
+## General Discussions
+
+The IOF welcomes those organizations and persons who would like to contribute to this and other IOF ontology projects. To start contributing, or to join the general discussions, please see [Getting Involved](https://oagiscore.atlassian.net/wiki/spaces/IOF/overview). 
+
+Getting involved will also give you access to discussions on issues regarding issues not raised through GitHub, and the status of any issues posted in these release notes at time of release.
+
+# External Links
+
+- [IOF Web Site for the General Public](https://oagi.org/pages/industrial-ontologies/) 
+- [IOF Member Portal](https://oagiscore.atlassian.net/wiki/spaces/IOF/overview?homepageId=146047039) 
+- [IOF Mission, History and Charter](https://oagi.org/pages/history-of-the-iof)
+- [IOF Technical Principles](https://oagi.org/pages/technical-principles) 
+- [Resources and Papers](https://oagi.org/pages/resources-about-from-iof-project) 
+- [Basic Formal Ontology](https://basic-formal-ontology.org/bfo-2020.html) 
+
+# Acknowledgements
+
+This work made possible in part by NIIMBL and award 70NANB17H002 from the U.S Department of Commerce, National Institute of Standards and Technology (NIST).
 
 
