@@ -119,9 +119,9 @@ The transport also has a `DepartureProcess` and an `ArrivalProcess` as occurrent
 
 **Roles → inferred classes:** suppliers have supplier and consignor roles, so they're inferred as Supplier and Shipper. Buyers have customer, buyer, consignee and recipient roles, so they're inferred as Customer, Buyer and Consignee. Carriers have a transportation service provider role, so they're inferred as Carrier. Trucks and the vessel have transport equipment and means of transport roles, so they're inferred as PieceOfTransportEquipment.
 
-## Things I had to decide
+## Assumptions
 
-- **`ex:Weight`:** IOF 202604 has no weight or mass class, so I added one class, `ex:Weight ⊑ bfo:quality`. No new properties were added.
+- **`ex:Weight`:** IOF 202604 has no weight or mass class, ss weight class was added as a quality, `ex:Weight ⊑ bfo:quality`. 
 - **Unit:** IOF has no unit property, so the value expression uses QUDT: `qudt:hasUnit unit:KiloGM` (http://qudt.org/schema/qudt/hasUnit, http://qudt.org/vocab/unit/KiloGM). `qudt:hasUnit` is defined in the repo's `cache/QUDT/SCHEMA_QUDT-v2.1.rdf`; the QUDT unit vocabulary is not in the repo, so the data declares `unit:KiloGM` (type `qudt:Unit`, label "Kilogram", `qudt:symbol "kg"`). Q07 reads the symbol via `qudt:hasUnit/qudt:symbol`.
 - **GLN numbers:** these are made up, but have the right length.
 - **Ownership:** each lot is `ownedBy` its supplier and each shipment is owned by (`owns`) its supplier, as at dispatch. Transfer of ownership to the buyer over time isn't modelled.
