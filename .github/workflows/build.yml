@@ -15,6 +15,11 @@ name: Hygiene Tests
 # and caches are public, so the runner runs with --redact and the entailment cache is
 # encrypted. See scripts/COMPETENCY.md in iofoundry/ontology-questions (IOF members only):
 # https://github.com/iofoundry/ontology-questions/blob/main/scripts/COMPETENCY.md
+#
+# Which questions run: a manual run's questions-ref if given; otherwise the questions
+# repository's branch with this branch's name (review/202604_x here runs review/202604_x
+# there) if it exists; otherwise its main. The questions-ref job resolves this once to a
+# commit, so every job of the run tests the same questions.
 
 on:
   push:
@@ -29,8 +34,10 @@ on:
   workflow_dispatch:
     inputs:
       questions-ref:
-        description: Branch, tag or SHA of iofoundry/ontology-questions to run
-        default: main
+        description: >-
+          Branch, tag or SHA of iofoundry/ontology-questions to run (empty: the branch with
+          this branch's name if there is one, otherwise main)
+        default: ''
 
 permissions:
   contents: read
@@ -88,9 +95,55 @@ jobs:
       - name: Unit tests for the build scripts
         run: python -m unittest discover -s etc/scripts/tests -t etc/scripts
 
+  # Resolves which commit of the questions repository this run tests (see the header).
+  questions-ref:
+    if: >-
+      github.event_name != 'pull_request' && (github.ref == 'refs/heads/master' ||
+      startsWith(github.ref, 'refs/heads/review/') || startsWith(github.ref, 'refs/heads/staging/') ||
+      startsWith(github.ref, 'refs/heads/releases/'))
+    environment: competency
+    runs-on: ubuntu-latest
+    env:
+      HAS_QUESTIONS: ${{ secrets.ONTOLOGY_QUESTIONS_DEPLOY_KEY != '' }}
+    outputs:
+      ref: ${{ steps.resolve.outputs.ref }}
+    steps:
+      # main, with the deploy key kept configured so ls-remote can query the other branches.
+      - name: Check out competency questions (main)
+        if: env.HAS_QUESTIONS == 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: iofoundry/ontology-questions
+          ref: main
+          ssh-key: ${{ secrets.ONTOLOGY_QUESTIONS_DEPLOY_KEY }}
+          path: questions
+          sparse-checkout: README.md
+          sparse-checkout-cone-mode: false
+      - name: Resolve the questions branch
+        id: resolve
+        if: env.HAS_QUESTIONS == 'true'
+        env:
+          INPUT_REF: ${{ inputs.questions-ref }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ -n "$INPUT_REF" ]; then
+            ref="$INPUT_REF"
+            echo "::notice title=Competency questions::$INPUT_REF (manual run input)"
+          else
+            ref="$(git -C questions ls-remote --heads origin "refs/heads/$BRANCH" | cut -f1)"
+            if [ -n "$ref" ]; then
+              echo "::notice title=Competency questions::branch $BRANCH ($ref)"
+            else
+              ref="$(git -C questions rev-parse HEAD)"
+              echo "::notice title=Competency questions::no branch $BRANCH; main ($ref)"
+            fi
+          fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
   # The competency runner lives with the questions, in the private repository; its own unit
   # tests run here, against this checkout's shared scripts (etc/scripts/ontology_closure.py).
   competency-runner-tests:
+    needs: questions-ref
     if: >-
       github.event_name != 'pull_request' && (github.ref == 'refs/heads/master' ||
       startsWith(github.ref, 'refs/heads/review/') || startsWith(github.ref, 'refs/heads/staging/') ||
@@ -104,7 +157,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: iofoundry/ontology-questions
-          ref: ${{ inputs.questions-ref || 'main' }}
+          ref: ${{ needs.questions-ref.outputs.ref }}
           ssh-key: ${{ secrets.ONTOLOGY_QUESTIONS_DEPLOY_KEY }}
           path: etc/testing/competency
           persist-credentials: false
@@ -123,6 +176,7 @@ jobs:
         run: python -m unittest discover -s etc/testing/competency/scripts/tests -t etc/testing/competency/scripts
 
   competency-suites:
+    needs: questions-ref
     # Only branches the `competency` environment allows (its deployment-branch rule is what
     # protects the secrets; this condition just skips the jobs elsewhere instead of failing).
     if: >-
@@ -143,7 +197,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: iofoundry/ontology-questions
-          ref: ${{ inputs.questions-ref || 'main' }}
+          ref: ${{ needs.questions-ref.outputs.ref }}
           ssh-key: ${{ secrets.ONTOLOGY_QUESTIONS_DEPLOY_KEY }}
           path: etc/testing/competency
           persist-credentials: false
@@ -167,7 +221,7 @@ jobs:
 
   competency-tests:
     name: competency (${{ matrix.suite }})
-    needs: competency-suites
+    needs: [questions-ref, competency-suites]
     if: needs.competency-suites.outputs.suites != '[]'
     environment: competency
     runs-on: ubuntu-latest
@@ -185,7 +239,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: iofoundry/ontology-questions
-          ref: ${{ inputs.questions-ref || 'main' }}
+          ref: ${{ needs.questions-ref.outputs.ref }}
           ssh-key: ${{ secrets.ONTOLOGY_QUESTIONS_DEPLOY_KEY }}
           path: etc/testing/competency
           persist-credentials: false
@@ -249,7 +303,7 @@ jobs:
   # One table on the run's summary page totalling the questions run by every suite job.
   competency-summary:
     name: competency report
-    needs: [competency-suites, competency-tests]
+    needs: [questions-ref, competency-suites, competency-tests]
     if: always() && needs.competency-tests.result != 'skipped'
     environment: competency
     runs-on: ubuntu-latest
@@ -260,7 +314,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: iofoundry/ontology-questions
-          ref: ${{ inputs.questions-ref || 'main' }}
+          ref: ${{ needs.questions-ref.outputs.ref }}
           ssh-key: ${{ secrets.ONTOLOGY_QUESTIONS_DEPLOY_KEY }}
           path: etc/testing/competency
           persist-credentials: false
