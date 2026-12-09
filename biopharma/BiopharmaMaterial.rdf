@@ -1765,23 +1765,23 @@ Leachables: material entities that migrate from manufacturing components/systems
 					<rdf:Description rdf:about="&iof-constr;MolecularEntityPopulation">
 					</rdf:Description>
 					<owl:Restriction>
+						<owl:onProperty rdf:resource="&iof-constr;hasRole"/>
+						<owl:someValuesFrom rdf:resource="&iof-constr;CellSubstrateDerivedImpurityRole"/>
+					</owl:Restriction>
+					<owl:Restriction>
 						<owl:onProperty rdf:resource="&bfo;BFO_0000115"/>
 						<owl:allValuesFrom>
 							<owl:Class>
 								<owl:unionOf rdf:parseType="Collection">
 									<rdf:Description rdf:about="&iof-constr;Protein">
 									</rdf:Description>
-									<rdf:Description rdf:about="&iof-constr;ProteinFragment">
-									</rdf:Description>
 									<rdf:Description rdf:about="&iof-constr;ProteinAggregate">
+									</rdf:Description>
+									<rdf:Description rdf:about="&iof-constr;ProteinFragment">
 									</rdf:Description>
 								</owl:unionOf>
 							</owl:Class>
 						</owl:allValuesFrom>
-					</owl:Restriction>
-					<owl:Restriction>
-						<owl:onProperty rdf:resource="&iof-constr;hasRole"/>
-						<owl:someValuesFrom rdf:resource="&iof-constr;CellSubstrateDerivedImpurityRole"/>
 					</owl:Restriction>
 				</owl:intersectionOf>
 			</owl:Class>
@@ -2971,6 +2971,27 @@ Leachables: material entities that migrate from manufacturing components/systems
 		<iof-av:naturalLanguageDefinition xml:lang="en-US">saturation ratio of a gas mixture whose magnitude is the partial pressure of water vapor in that gas mixture relative to the saturation vapor pressure of water under the same temperature conditions</iof-av:naturalLanguageDefinition>
 		<iof-av:primitiveRationale>There are insufficient constructs for creating a set of necessary and sufficient conditions</iof-av:primitiveRationale>
 		<iof-av:semiFormalNaturalLanguageAxiom>if x is a &apos;relative humidity&apos; then x is a &apos;saturation ratio&apos; that is the &apos;quality of&apos; some &apos;mixed material&apos; that &apos;has quality&apos; some &apos;gaseous aggregate state&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+	</owl:Class>
+	
+	<owl:Class rdf:about="&iof-constr;ResidualMaterialRole">
+		<rdfs:subClassOf rdf:resource="&bfo;BFO_0000023"/>
+		<rdfs:subClassOf>
+			<owl:Restriction>
+				<owl:onProperty rdf:resource="&iof-constr;roleOf"/>
+				<owl:someValuesFrom rdf:resource="&bfo;BFO_0000040"/>
+			</owl:Restriction>
+		</rdfs:subClassOf>
+		<rdfs:label xml:lang="en-US">residual material role</rdfs:label>
+		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/BiopharmaMaterial/</rdfs:isDefinedBy>
+		<skos:example>air remaining in piping following priming; product remaining in a transfer line following product transfer; cleaning agent remaining on equipment surfaces following rinsing; solvent remaining in a manufactured material following purification; unfused powder remaining within an additively manufactured component</skos:example>
+		<iof-av:adaptedFrom>https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/inspection-guides/validation-cleaning-processes-793 and https://www.pda.org/ and https://eur-lex.europa.eu/eli/dir/2018/2001/oj</iof-av:adaptedFrom>
+		<iof-av:counterExample>product transferred into a receiving vessel during product transfer; filtration aid deposited onto a filter as a precoat; protein deliberately bound to chromatography resin during loading; protective coating applied to a component during surface treatment</iof-av:counterExample>
+		<iof-av:explanatoryNote>The presence of residual material may be anticipated, accepted, or subject to specified limits even when establishing or maintaining that presence is not a purpose of the process. The role is not restricted to input material and may also be borne by material generated during the process. A material entity bearing a residual material role may concurrently bear other roles, such as product role, process intermediate material role, material impurity role, contaminant role, or waste material role. For example, protein deliberately bound to chromatography resin during loading is not residual material in relation to loading but may become residual material in relation to elution if it remains bound following elution.</iof-av:explanatoryNote>
+		<iof-av:firstOrderLogicAxiom>ResidualMaterialRole(x) → Role(x) ∧ ∃m (MaterialEntity(m) ∧ roleOf(x, m))</iof-av:firstOrderLogicAxiom>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">role that is held by a material entity when it remains after a process</iof-av:naturalLanguageDefinition>
+		<iof-av:primitiveRationale>There are insufficient constructs to create a set of necessary and sufficient conditions</iof-av:primitiveRationale>
+		<iof-av:semiFormalNaturalLanguageAxiom>if x is a &apos;residual material role&apos; then x is a &apos;role&apos; that is the &apos;role of&apos; some &apos;material entity&apos;</iof-av:semiFormalNaturalLanguageAxiom>
 	</owl:Class>
 	
 	<owl:Class rdf:about="&iof-constr;RetentateRole">
