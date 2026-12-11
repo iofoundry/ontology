@@ -102,43 +102,21 @@
 		<rdfs:subClassOf rdf:resource="&iof-constr;MaintenanceState"/>
 		<rdfs:subClassOf>
 			<owl:Restriction>
-				<owl:onProperty rdf:resource="&bfo;BFO_0000062"/>
-				<owl:someValuesFrom>
-					<owl:Class>
-						<owl:unionOf rdf:parseType="Collection">
-							<rdf:Description rdf:about="&iof-constr;DegradedState">
-							</rdf:Description>
-							<rdf:Description rdf:about="&iof-constr;OperatingState">
-							</rdf:Description>
-						</owl:unionOf>
-					</owl:Class>
-				</owl:someValuesFrom>
-			</owl:Restriction>
-		</rdfs:subClassOf>
-		<rdfs:subClassOf>
-			<owl:Restriction>
-				<owl:onProperty rdf:resource="&bfo;BFO_0000167"/>
+				<owl:onProperty rdf:resource="&iof-constr;isMaterialStateOf"/>
 				<owl:someValuesFrom rdf:resource="&iof-constr;MaintainableMaterialItem"/>
-			</owl:Restriction>
-		</rdfs:subClassOf>
-		<rdfs:subClassOf>
-			<owl:Restriction>
-				<owl:onProperty>
-					<rdf:Description>
-						<owl:inverseOf rdf:resource="&iof-constr;initiates"/>
-					</rdf:Description>
-				</owl:onProperty>
-				<owl:someValuesFrom rdf:resource="&iof-constr;FailureEvent"/>
 			</owl:Restriction>
 		</rdfs:subClassOf>
 		<rdfs:label xml:lang="en-US">failed state</rdfs:label>
 		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/maintenance/Maintenance/</rdfs:isDefinedBy>
 		<owl:disjointWith rdf:resource="&iof-constr;OperatingState"/>
-		<skos:example>is broken in two, is burst, is failing to turn on</skos:example>
-		<iof-av:firstOrderLogicDefinition>FailedState(o1) ↔ MaintenanceState(o1) ∧ ∃i(MaintainableMaterialItem(i) ∧ hasParticipantAtAllTimes(o1, i) ∧ ∃e(FailureEvent(e) ∧ initiates(e, o1)) ∧ ∃o2((DegradedState(o2) ∨ OperatingState(o2) ∧ hasParticipantAtAllTimes(o2,i)) ∧ precedes(o2, o1)) ∧ ¬∃o3((DegradedState(o3) ∨ OperatingState(o3)) ∧ hasParticipantAtAllTimes(o3,i) ∧ precedes(o2, o3) ∧ precedes(o3, o1)))</iof-av:firstOrderLogicDefinition>
-		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">false</iof-av:isPrimitive>
-		<iof-av:naturalLanguageDefinition xml:lang="en-US">state of an item being unable to perform a required function due to a failure event</iof-av:naturalLanguageDefinition>
-		<iof-av:semiFormalNaturalLanguageDefinition>&apos;failed state&apos;: every instance of &apos;failed state&apos; is defined as exactly an instance of &apos;maintenance state&apos; o1 that &apos;has participant at all times&apos; some &apos;maintainable material item&apos; i and that is &apos;initiated by&apos; some &apos;failure event&apos; and is &apos;preceded by&apos; some (&apos;degraded state&apos; or &apos;operating state&apos;) o2 that &apos;has participant at all times&apos; i and there is no (&apos;degraded state&apos; or &apos;operating state&apos; ) o3 such that o3 &apos;has participant at all times&apos; i and o2 &apos;precedes&apos; o3 and o3 &apos;precedes&apos; o1</iof-av:semiFormalNaturalLanguageDefinition>
+		<skos:example>is broken in two, is burst, is failing to turn on; failed to produce the required function</skos:example>
+		<iof-av:explanatoryNote>1) The inability to perform a required function refers to the inability to perform a function in accordance with the applicable process requirements and does not necessarily imply a complete loss of functionality. For example, a pump capable of delivering a volumetric flow rate of only 80 L/min when the applicable process requirement specifies a minimum of 100 L/min may be in a failed state despite retaining its ability to pump fluid. Whether a reduction in performance constitutes a failed state or a degraded state depends on the applicable requirements.
+2) SHACL-SPARQL is recommended for validating instance data against the conditions expressed in the first order logic axiom, particularly the temporal restriction on the realization of required functions. SWRL may also be used to support the identification of affected functions and inconsistencies in their realization when the affected functions are explicitly identified or inferred. For an example of rule-based reasoning about function realization in the context of maintenance states, see Woods et al. (2021). The first order logic axiom may also be used directly with first order logic reasoning systems.</iof-av:explanatoryNote>
+		<iof-av:firstOrderLogicAxiom>FailedState(o1) → MaintenanceState(o1) ∧ ∃i,f(MaintainableMaterialItem(i) ∧ isMaterialStateOf(o1,i) ∧ RequiredFunction(f) ∧ hasFunction(i,f) ∧ ¬∃p(Process(p) ∧ (occursDuring(p,o1) ∨ occursSimultaneouslyWith(p,o1) ∨ temporallyStarts(p,o1) ∨ temporallyFinishes(p,o1)) ∧ realizes(p,f)))</iof-av:firstOrderLogicAxiom>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">state of an item being unable to perform a required function</iof-av:naturalLanguageDefinition>
+		<iof-av:primitiveRationale>Insufficient constructs to create necessary and sufficient conditions.</iof-av:primitiveRationale>
+		<iof-av:semiFormalNaturalLanguageAxiom>if x is a &apos;failed state&apos; then x is a &apos;maintenance state&apos; that &apos;is material state of&apos; some &apos;maintainable material item&apos; i that &apos;has function&apos; some &apos;required function&apos; f such that there is no &apos;process&apos; p that (&apos;occurs during&apos; or &apos;occurs simultaneously with&apos; or &apos;temporally starts&apos; or &apos;temporally finishes&apos;) x and &apos;realizes&apos; f</iof-av:semiFormalNaturalLanguageAxiom>
 	</owl:Class>
 	
 	<owl:Class rdf:about="&iof-constr;FailureEffect">
@@ -171,21 +149,44 @@
 	
 	<owl:Class rdf:about="&iof-constr;FailureEvent">
 		<rdfs:subClassOf rdf:resource="&iof-constr;Event"/>
-		<rdfs:subClassOf>
-			<owl:Restriction>
-				<owl:onProperty rdf:resource="&iof-constr;initiates"/>
-				<owl:someValuesFrom rdf:resource="&iof-constr;FailedState"/>
-			</owl:Restriction>
-		</rdfs:subClassOf>
 		<rdfs:label xml:lang="en-US">failure event</rdfs:label>
 		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/maintenance/Maintenance/</rdfs:isDefinedBy>
 		<rdfs:seeAlso>ISO81346 for examples of functions</rdfs:seeAlso>
+		<owl:equivalentClass>
+			<owl:Class>
+				<owl:intersectionOf rdf:parseType="Collection">
+					<rdf:Description rdf:about="&iof-constr;Event">
+					</rdf:Description>
+					<owl:Restriction>
+						<owl:onProperty rdf:resource="&bfo;BFO_0000167"/>
+						<owl:someValuesFrom rdf:resource="&iof-constr;MaintainableMaterialItem"/>
+					</owl:Restriction>
+					<owl:Restriction>
+						<owl:onProperty rdf:resource="&iof-constr;hasPostMaterialState"/>
+						<owl:someValuesFrom rdf:resource="&iof-constr;FailedState"/>
+					</owl:Restriction>
+					<owl:Restriction>
+						<owl:onProperty rdf:resource="&iof-constr;hasPreMaterialState"/>
+						<owl:someValuesFrom>
+							<owl:Class>
+								<owl:unionOf rdf:parseType="Collection">
+									<rdf:Description rdf:about="&iof-constr;DegradedState">
+									</rdf:Description>
+									<rdf:Description rdf:about="&iof-constr;OperatingState">
+									</rdf:Description>
+								</owl:unionOf>
+							</owl:Class>
+						</owl:someValuesFrom>
+					</owl:Restriction>
+				</owl:intersectionOf>
+			</owl:Class>
+		</owl:equivalentClass>
 		<skos:example>explosion, seizure, loss of power, loss of control</skos:example>
 		<iof-av:explanatoryNote>the event can be the loss of the primary function or a combination of functions</iof-av:explanatoryNote>
-		<iof-av:firstOrderLogicDefinition>FailureEvent(e) ↔ Event(e) ∧ ∃o(FailedState(o) ∧ initiates(e, o)) ∧ ∃i,f,p1(MaintainableMaterialItem(i) ∧ hasParticipantAtAllTimes(e, i) ∧ PrimaryFunction(f) ∧ hasFunction(i, f) ∧ FunctioningProcess(p1) ∧ realizes(p1, f) ∧ precedes(p1, e) ∧ ¬∃p2(FunctioningProcess(p2) ∧ realizes(p2,f) ∧ precedes(p1, p2) ∧ precedes(p2, e)))</iof-av:firstOrderLogicDefinition>
+		<iof-av:firstOrderLogicDefinition>FailureEvent(e) ↔ Event(e) ∧ ∃i,o1,o2(MaintainableMaterialItem(i) ∧ hasParticipantAtAllTimes(e,i) ∧ (OperatingState(o1) ∨ DegradedState(o1)) ∧ FailedState(o2) ∧ hasPreMaterialState(e,o1) ∧ hasPostMaterialState(e,o2) ∧ isMaterialStateOf(o1,i) ∧ isMaterialStateOf(o2,i))</iof-av:firstOrderLogicDefinition>
 		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">false</iof-av:isPrimitive>
 		<iof-av:naturalLanguageDefinition xml:lang="en-US">event that causes an item to lose its ability to perform a required function</iof-av:naturalLanguageDefinition>
-		<iof-av:semiFormalNaturalLanguageDefinition>every instance of &apos;failure event&apos; is defined as exactly an instance of &apos;event&apos; e that &apos;initiates&apos; some &apos;failed state&apos; and that &apos;has participant at all times&apos; some &apos;maintainable material item&apos; that &apos;has function&apos; some &apos;primary function&apos; f that &apos;has realization&apos; some &apos;functioning process&apos; p1 that &apos;precedes&apos; e and there is no &apos;functioning process&apos; p2 such that p2 &apos;realizes&apos; f and p1 &apos;precedes&apos; p2 and p2 &apos;precedes&apos; e</iof-av:semiFormalNaturalLanguageDefinition>
+		<iof-av:semiFormalNaturalLanguageDefinition>every instance of &apos;failure event&apos; is defined as exactly an instance of &apos;event&apos; e that &apos;has participant at all times&apos; some &apos;maintainable material item&apos; i, that &apos;has pre material state&apos; some (&apos;operating state&apos; or &apos;degraded state&apos;) o1, and that &apos;has post material state&apos; some &apos;failed state&apos; o2, such that o1 &apos;is material state of&apos; i and o2 &apos;is material state of&apos; i</iof-av:semiFormalNaturalLanguageDefinition>
 		<iof-av:synonym>failure</iof-av:synonym>
 	</owl:Class>
 	
@@ -293,13 +294,13 @@
 		<rdfs:label xml:lang="en-US">maintenance process</rdfs:label>
 		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/maintenance/Maintenance/</rdfs:isDefinedBy>
 		<skos:example>process of replacing a pump, process of calibrating a sensor</skos:example>
-		<iof-av:firstOrderLogicAxiom>LA1: PlannedProcess(p) ∧ (∃x(MaintenanceStrategy(x) ∧ prescribes(x, p)) → MaintenanceProcess(p)</iof-av:firstOrderLogicAxiom>
+		<iof-av:firstOrderLogicAxiom>LA1: PlannedProcess(p) ∧ (∃x(MaintenanceStrategy(x) ∧ prescribes(x, p))) → MaintenanceProcess(p)</iof-av:firstOrderLogicAxiom>
 		<iof-av:firstOrderLogicAxiom>LA2: MaintenanceProcess(p) → ∃x(MaintenanceStrategy(x) ∧ prescribes(x, p))</iof-av:firstOrderLogicAxiom>
 		<iof-av:firstOrderLogicAxiom>LA3: MaintenanceProcess(p) → ∃x(MaintainableMaterialItem(x) ∧ hasParticipantAtAllTimes(p, x) ∧ hasInput(p, x))</iof-av:firstOrderLogicAxiom>
 		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
 		<iof-av:naturalLanguageDefinition xml:lang="en-US">process to do with retaining or restoring the function of a maintainable material item under a maintenance strategy</iof-av:naturalLanguageDefinition>
 		<iof-av:primitiveRationale>Additional analysis to be performed, particularly w.r.t. the associated maintenance strategy.</iof-av:primitiveRationale>
-		<iof-av:semiFormalNaturalLanguageAxiom>LA1: if p is &apos;planned process&apos; that is prescribed by some &apos;maintenance strategy&apos; then x is a &apos;maintenance process&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+		<iof-av:semiFormalNaturalLanguageAxiom>LA1: if p is &apos;planned process&apos; that is prescribed by some &apos;maintenance strategy&apos; then p is a &apos;maintenance process&apos;</iof-av:semiFormalNaturalLanguageAxiom>
 		<iof-av:semiFormalNaturalLanguageAxiom>LA2: if p is &apos;maintenance process&apos; then there is some &apos;maintenance strategy&apos; that &apos;prescribes&apos; p</iof-av:semiFormalNaturalLanguageAxiom>
 		<iof-av:semiFormalNaturalLanguageAxiom>LA3: if p is &apos;maintenance process&apos; then there is some &apos;maintainable material item&apos; x such that p &apos;has input&apos; x and p &apos;has participant at all times&apos; x</iof-av:semiFormalNaturalLanguageAxiom>
 	</owl:Class>
@@ -332,7 +333,7 @@
 		<rdfs:label xml:lang="en-US">maintenance strategy</rdfs:label>
 		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/maintenance/Maintenance/</rdfs:isDefinedBy>
 		<skos:example>specification of a corrective strategy for maintaining a pump (or pumps) of a plant</skos:example>
-		<iof-av:firstOrderLogicAxiom>PlanSpecification(x) ∧ (∃p(MaintenanceProcess(p) ∧ prescribes(x, p)) → MaintenanceStrategy(x)</iof-av:firstOrderLogicAxiom>
+		<iof-av:firstOrderLogicAxiom>PlanSpecification(x) ∧ (∃p(MaintenanceProcess(p) ∧ prescribes(x, p))) → MaintenanceStrategy(x)</iof-av:firstOrderLogicAxiom>
 		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
 		<iof-av:naturalLanguageDefinition xml:lang="en-US">maintenance (method/ approach/ actions) to enable (the/an) asset to achieve (management&apos;s/ desired) objectives</iof-av:naturalLanguageDefinition>
 		<iof-av:primitiveRationale>Additional analysis to be performed on this concept. Involves agents, organisations, and business objectives.</iof-av:primitiveRationale>
@@ -381,7 +382,7 @@
 		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
 		<iof-av:naturalLanguageDefinition xml:lang="en-US">state of an item being able to perform a required function</iof-av:naturalLanguageDefinition>
 		<iof-av:primitiveRationale>generally speaking, the determination of maintenance state is determined from outside of the ontology, e.g., through analytics, other reasoning mechanisms, or by reports from the device or control system, and so is not determinable from the ontology alone. The required constructs for creation of a formal definition are not available in this release.</iof-av:primitiveRationale>
-		<iof-av:semiFormalNaturalLanguageAxiom>if x is a &apos;operating state&apos; then x is a &apos;maintenance state&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+		<iof-av:semiFormalNaturalLanguageAxiom>if x is an &apos;operating state&apos; then x is a &apos;maintenance state&apos;</iof-av:semiFormalNaturalLanguageAxiom>
 	</owl:Class>
 	
 	<owl:Class rdf:about="&iof-constr;QualificationSpecification">
