@@ -92,9 +92,8 @@ jobs:
   # tests run here, against this checkout's shared scripts (etc/scripts/ontology_closure.py).
   competency-runner-tests:
     if: >-
-      github.event_name != 'pull_request' && (github.ref == 'refs/heads/master' ||
-      startsWith(github.ref, 'refs/heads/review/') || startsWith(github.ref, 'refs/heads/staging/') ||
-      startsWith(github.ref, 'refs/heads/releases/'))
+      (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/heads/review/') || 
+      startsWith(github.ref, 'refs/heads/staging/') || startsWith(github.ref, 'refs/heads/releases/'))
     environment: competency
     runs-on: ubuntu-latest
     steps:
@@ -126,9 +125,8 @@ jobs:
     # Only branches the `competency` environment allows (its deployment-branch rule is what
     # protects the secrets; this condition just skips the jobs elsewhere instead of failing).
     if: >-
-      github.event_name != 'pull_request' && (github.ref == 'refs/heads/master' ||
-      startsWith(github.ref, 'refs/heads/review/') || startsWith(github.ref, 'refs/heads/staging/') ||
-      startsWith(github.ref, 'refs/heads/releases/'))
+      (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/heads/review/') || 
+      startsWith(github.ref, 'refs/heads/staging/') || startsWith(github.ref, 'refs/heads/releases/'))
     environment: competency
     runs-on: ubuntu-latest
     env:
