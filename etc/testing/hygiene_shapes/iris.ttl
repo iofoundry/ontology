@@ -17,16 +17,28 @@
 
 ##
 # Ontology IRIs: lower-case path segments, then the module name in UpperCamelCase,
-# ending in a slash, e.g. .../ontology/core/meta/AnnotationVocabulary/. The "OF"
-# alternative admits names containing IOF, such as AboutIOFDev.
+# ending in a slash, e.g. .../ontology/core/meta/AnnotationVocabulary/. The AboutIOFDev
+# and AboutIOFProd build manifests are not modules and are exempt from this check.
+
+iof-h:NonAboutOntologies
+	a sh:SPARQLTarget ;
+	rdfs:comment "Every owl:Ontology other than an AboutIOFDev or AboutIOFProd build manifest." ;
+	sh:prefixes <https://spec.industrialontologies.org/ontology/hygiene/> ;
+	sh:select """
+        SELECT ?this WHERE {
+            ?this a owl:Ontology .
+            FILTER (! regex(str(?this), "/AboutIOF(Dev|Prod)/$"))
+        }
+    """ ;
+	.
 
 iof-h:OntologyIRI
 	a sh:NodeShape ;
 	rdfs:label "ontology iri" ;
 	sh:message "IRI for ontology {$this} may be ill-formed" ;
-	sh:pattern "https://[a-z/.]+/ontology/([a-z]+/)+([A-Z](OF|[a-z]+))+/" ;
+	sh:pattern "https://[a-z/.]+/ontology/([a-z]+/)+([A-Z][a-z]+)+/" ;
 	sh:severity sh:Warning ;
-	sh:targetClass owl:Ontology ;
+	sh:target iof-h:NonAboutOntologies ;
 	.
 
 ##
