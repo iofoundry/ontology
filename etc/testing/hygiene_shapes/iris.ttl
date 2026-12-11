@@ -42,6 +42,15 @@ iof-h:ClassIRI
 	sh:targetClass owl:Class ;
 	.
 
+iof-h:ClassIRIRoot
+	a sh:NodeShape ;
+	rdfs:label "class construct namespace" ;
+	sh:message "IRI for class {$this} is not in the construct namespace" ;
+	sh:pattern "https://[a-z/.]+/ontology/construct/.+" ;
+	sh:severity iof-h:Critical ;
+	sh:targetClass owl:Class ;
+	.
+
 ##
 # Object and data property IRIs: the construct namespace and a lowerCamelCase name,
 # e.g. .../ontology/construct/hasFunction.
@@ -52,6 +61,18 @@ iof-h:PropertyIRI
 	sh:message "IRI for property {$this} may be ill-formed" ;
 	sh:pattern "https://[a-z/.]+/ontology/construct/[a-z]+([A-Z][a-z]+)*" ;
 	sh:severity sh:Warning ;
+	sh:targetClass
+		owl:DatatypeProperty ,
+		owl:ObjectProperty
+		;
+	.
+
+iof-h:PropertyIRIRoot
+	a sh:NodeShape ;
+	rdfs:label "property construct namespace" ;
+	sh:message "IRI for property {$this} is not in the construct namespace" ;
+	sh:pattern "https://[a-z/.]+/ontology/construct/.+" ;
+	sh:severity iof-h:Critical ;
 	sh:targetClass
 		owl:DatatypeProperty ,
 		owl:ObjectProperty
@@ -71,6 +92,15 @@ iof-h:AnnotationPropertyIRI
 	sh:targetClass owl:AnnotationProperty ;
 	.
 
+iof-h:AnnotationPropertyNamespace
+	a sh:NodeShape ;
+	rdfs:label "annotation property namespace" ;
+	sh:message "IRI for property {$this} is not in the annotation namespace" ;
+	sh:pattern "https://[a-z/.]+/ontology/annotation/.+" ;
+	sh:severity iof-h:Critical ;
+	sh:targetClass owl:AnnotationProperty ;
+	.
+
 ##
 # Every IRI that is the subject of a triple must use the spec. or dev. authority of
 # industrialontologies.org. Combined with the runner's focus filter this catches IOF
@@ -80,7 +110,7 @@ iof-h:ResourceIRIAuthority
 	a sh:NodeShape ;
 	rdfs:label "resources iri" ;
 	sh:message "IRI for resource {$this} has foreign authority prefix." ;
-	sh:pattern "(spec|dev)\\.industrialontologies\\.org" ;
+	sh:pattern "spec\\.industrialontologies\\.org" ;
 	sh:severity sh:Warning ;
 	sh:target iof-h:NamedSubjects ;
 	.
