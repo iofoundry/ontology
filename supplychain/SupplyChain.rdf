@@ -1701,7 +1701,7 @@ Editor’s note: the anonymous appraisal expression in this class’s restrictio
 4. The restriction requiring an agent bearing a recipient role is entailed by receiving process and is retained here for readability.</iof-av:explanatoryNote>
 		<iof-av:firstOrderLogicAxiom>LRP(x) → ReceivingProcess(x) ∧ ∃m ((MaterialProduct(m) ∨ RawMaterial(m) ∨ MaterialComponent(m) ∨ MaterialArtifact(m)) ∧ participatesInAtSomeTime(m,x)) ∧ ∃a∃r (Agent(a) ∧ RecipientRole(r) ∧ hasRole(a,r) ∧ agentIn(a,x)) ∧ ∃q (AppraisalProcess(q) ∧ hasOccurrentPart(x,q) ∧ ∃s (RequirementSpecification(s) ∧ hasInput(q,s)) ∧ ∃m′ ((MaterialProduct(m′) ∨ RawMaterial(m′) ∨ MaterialComponent(m′) ∨ MaterialArtifact(m′)) ∧ hasInput(q,m′) ∧ participatesInAtSomeTime(m′,x)))</iof-av:firstOrderLogicAxiom>
 		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
-		<iof-av:naturalLanguageDefinition xml:lang="en-US">receiving process in which some material product, raw material, material component, or material artifact is received by an agent bearing a recipient role, and that includes as occurrent part an appraisal process in which the received material entities are assessed against some requirement specification, however informally that specification is communicated</iof-av:naturalLanguageDefinition>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">receiving process in which some material product, raw material, material component, or material artifact is received by an agent bearing a recipient role, and that includes as occurrent part an appraisal process in which the received material entities are assessed against some requirement specification</iof-av:naturalLanguageDefinition>
 		<iof-av:primitiveRationale xml:lang="en-US">An appraisal episode may occur incidentally within a receiving process without the process being organized as criteria-directed receiving; that intentional structure is not formalizable, so necessary conditions are given.</iof-av:primitiveRationale>
 		<iof-av:semiFormalNaturalLanguageAxiom xml:lang="en-US">if x is a ‘logistics receiving process’ then x is a ‘receiving process’ that ‘has participant at some time’ some ‘material product’ or ‘raw material’ or ‘material component’ or ‘material artifact’, and ‘has participant at some time’ some ‘agent’ that ‘has role’ some ‘recipient role’, and ‘has occurrent part’ some ‘appraisal process’ that ‘has input’ some ‘requirement specification’ and ‘has input’ some ‘material product’ or ‘raw material’ or ‘material component’ or ‘material artifact’ that ‘participates in at some time’ x</iof-av:semiFormalNaturalLanguageAxiom>
 	</owl:Class>
@@ -2140,7 +2140,7 @@ The last two digits (01) represents the product batch of that specific day</skos
 													</rdf:Description>
 													<owl:Restriction>
 														<owl:onProperty rdf:resource="&bfo;BFO_0000054"/>
-														<owl:someValuesFrom rdf:resource="&iof-constr;TransportProcess"/>
+														<owl:allValuesFrom rdf:resource="&iof-constr;TransportProcess"/>
 													</owl:Restriction>
 												</owl:intersectionOf>
 											</owl:Class>
@@ -2161,14 +2161,14 @@ The last two digits (01) represents the product batch of that specific day</skos
 The OWL axioms give necessary conditions only, because OWL cannot express that the role and the bearer’s function are realized in the same process; the first-order logic definition is the authoritative one.
 
 3. The term follows UN/CEFACT and WCO usage, where a means of transport is distinguished from transport equipment.</iof-av:explanatoryNote>
-		<iof-av:firstOrderLogicDefinition>MeansOfTransportRole(r) ↔ EquipmentRole(r) ∧ ∃x∃p∃f ( (MaterialArtifact(x) ∨ EngineeredSystem(x)) ∧ roleOf(r,x) ∧ TransportProcess(p) ∧ hasRealization(r,p) ∧ MaterialTransportFunction(f) ∧ functionOf(f,x) ∧ hasRealization(f,p) )</iof-av:firstOrderLogicDefinition>
+		<iof-av:firstOrderLogicDefinition>MeansOfTransportRole(r) ↔ (EquipmentRole(r) ∧ ∃x ∃f ((MaterialArtifact(x) ∨ EngineeredSystem(x)) ∧ roleOf(r,x) ∧ MaterialTransportFunction(f) ∧ functionOf(f,x)) ∧ ∀p (hasRealization(r,p) → TransportProcess(p)))</iof-av:firstOrderLogicDefinition>
 		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">false</iof-av:isPrimitive>
 		<iof-av:naturalLanguageDefinition xml:lang="en-US">equipment role held by a material artifact or engineered system whose material transport function is realized in the transport process in which the role is realized</iof-av:naturalLanguageDefinition>
-		<iof-av:semiFormalNaturalLanguageDefinition xml:lang="en-US">every instance of ‘means of transport role’ is defined as exactly an instance of ‘equipment role’ that ‘has realization’ some ‘transport process’ p and is ‘role of’ some ‘material artifact’ or ‘engineered system’ that ‘has function’ some ‘material transport function’ that ‘has realization’ that same process p</iof-av:semiFormalNaturalLanguageDefinition>
+		<iof-av:semiFormalNaturalLanguageDefinition xml:lang="en-US">every instance of ‘means of transport role’ is defined as exactly an instance of ‘equipment role’ that ‘has realization’ only ‘transport process’ p and is ‘role of’ some ‘material artifact’ or ‘engineered system’ that ‘has function’ some ‘material transport function’ that ‘has realization’ that same process p</iof-av:semiFormalNaturalLanguageDefinition>
 	</owl:Class>
 	
 	<owl:NamedIndividual rdf:about="&iof-constr;NAICS2022Scheme">
-		<rdf:type rdf:resource="&iof-constr;IndustryClassificationScheme"/>
+		<rdf:type rdf:resource="&iof-constr;NAICSClassificationScheme"/>
 		<rdfs:label xml:lang="en-US">NAICS US 2022 Scheme</rdfs:label>
 		<rdfs:isDefinedBy>https://spec.industrialontologies.org/ontology/supplychain/SupplyChain/</rdfs:isDefinedBy>
 		<rdfs:seeAlso>https://www.census.gov/naics/reference_files_tools/2022_NAICS_Manual.pdf</rdfs:seeAlso>
@@ -2533,12 +2533,6 @@ recording, but not quality assurance or stocking [CSCMP].
 		<rdfs:subClassOf rdf:resource="&iof-constr;AgentRole"/>
 		<rdfs:subClassOf>
 			<owl:Restriction>
-				<owl:onProperty rdf:resource="&bfo;BFO_0000054"/>
-				<owl:someValuesFrom rdf:resource="&iof-constr;ReceivingProcess"/>
-			</owl:Restriction>
-		</rdfs:subClassOf>
-		<rdfs:subClassOf>
-			<owl:Restriction>
 				<owl:onProperty rdf:resource="&iof-constr;roleOf"/>
 				<owl:someValuesFrom>
 					<owl:Class>
@@ -2561,11 +2555,11 @@ recording, but not quality assurance or stocking [CSCMP].
 		<iof-av:explanatoryNote xml:lang="en-US">1. A recipient role is distinct from a buyer role: the agent that receives delivered material entities need not be the agent that purchased them (a third-party warehouse receives on a buyer’s behalf; internal transfers have a recipient and no buyer). The two roles may be borne by the same agent in different respects.
 
 2. The recipient is the agent on whose side the receiving process occurs; agents acting for the sender, such as a carrier delivering the goods, participate in the delivery but do not bear this role.</iof-av:explanatoryNote>
-		<iof-av:firstOrderLogicAxiom>RecipientRole(r) → AgentRole(r) ∧ ∃a (Agent(a) ∧ roleOf(r,a)) ∧ ∃p (ReceivingProcess(p) ∧ hasRealization(r,p))</iof-av:firstOrderLogicAxiom>
+		<iof-av:firstOrderLogicAxiom>RecipientRole(x) → (AgentRole(x) ∧ ∃a ∃p (Agent(a) ∧ roleOf(x,a) ∧ ReceivingProcess(p) ∧ participatesInAtSomeTime(a,p)))</iof-av:firstOrderLogicAxiom>
 		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
 		<iof-av:naturalLanguageDefinition xml:lang="en-US">agent role held by an agent that receives material entities delivered to it, realized in a receiving process</iof-av:naturalLanguageDefinition>
 		<iof-av:primitiveRationale xml:lang="en-US">The realization pattern does not distinguish this role from other agent roles realized in the same receiving process, such as that of an inspector or a carrier’s driver; necessary conditions are given.</iof-av:primitiveRationale>
-		<iof-av:semiFormalNaturalLanguageAxiom xml:lang="en-US">if x is a ‘recipient role’ then x is an ‘agent role’ that is ‘role of’ some ‘agent’ and ‘has realization’ some ‘receiving process’</iof-av:semiFormalNaturalLanguageAxiom>
+		<iof-av:semiFormalNaturalLanguageAxiom xml:lang="en-US">if x is a ‘recipient role’ then x is an ‘agent role’ that is ‘role of’ some ‘agent’ and ‘participates in at some time’ some ‘receiving process’</iof-av:semiFormalNaturalLanguageAxiom>
 	</owl:Class>
 	
 	<owl:Class rdf:about="&iof-constr;Retailer">
@@ -3778,10 +3772,6 @@ An Engineered System comprising all agents, equipment, facilities, software syst
 			<owl:Class>
 				<owl:intersectionOf rdf:parseType="Collection">
 					<owl:Restriction>
-						<owl:onProperty rdf:resource="&bfo;BFO_0000054"/>
-						<owl:someValuesFrom rdf:resource="&iof-constr;TransportProcess"/>
-					</owl:Restriction>
-					<owl:Restriction>
 						<owl:onProperty rdf:resource="&iof-constr;roleOf"/>
 						<owl:someValuesFrom>
 							<owl:Class>
@@ -3793,6 +3783,10 @@ An Engineered System comprising all agents, equipment, facilities, software syst
 								</owl:unionOf>
 							</owl:Class>
 						</owl:someValuesFrom>
+					</owl:Restriction>
+					<owl:Restriction>
+						<owl:onProperty rdf:resource="&bfo;BFO_0000054"/>
+						<owl:allValuesFrom rdf:resource="&iof-constr;TransportProcess"/>
 					</owl:Restriction>
 				</owl:intersectionOf>
 			</owl:Class>
@@ -3806,11 +3800,13 @@ An Engineered System comprising all agents, equipment, facilities, software syst
 2. Where the bearer is a container, the role is typically realized together with the bearer’s material containment function; containment is one way of holding cargo, not the only one. A pallet supports; straps secure; a tarpaulin protects.
 
 3. The scope follows GS1’s definition of transport equipment as equipment used to hold, protect or secure cargo for transportation, and UN/CEFACT’s distinction between transport equipment and means of transport.</iof-av:explanatoryNote>
-		<iof-av:firstOrderLogicAxiom>TransportEquipmentRole(r) → EquipmentRole(r) ∧ ∃x∃p((MaterialArtifact(x) ∨ EngineeredSystem(x)) ∧ roleOf(r,x) ∧ TransportProcess(p) ∧ hasRealization(r,p))</iof-av:firstOrderLogicAxiom>
+		<iof-av:firstOrderLogicAxiom>TransportEquipmentRole(r) → (EquipmentRole(r) ∧
+  ∃x ((MaterialArtifact(x) ∨ EngineeredSystem(x)) ∧ roleOf(r,x)) ∧
+  ∀p (hasRealization(r,p) → TransportProcess(p)))</iof-av:firstOrderLogicAxiom>
 		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
 		<iof-av:naturalLanguageDefinition xml:lang="en-US">equipment role held by a material artifact or engineered system that is used to hold, protect, secure or support cargo in the transport process in which the role is realized</iof-av:naturalLanguageDefinition>
 		<iof-av:primitiveRationale xml:lang="en-US">Holding, protecting, securing and supporting are distinct functions for which IOF Core currently provides no constructs; necessary conditions are given.</iof-av:primitiveRationale>
-		<iof-av:semiFormalNaturalLanguageAxiom xml:lang="en-US">if x is a ‘transport equipment role’ then x is an ‘equipment role’ that ‘has realization’ some ‘transport process’ and is ‘role of’ some ‘material artifact’ or ‘engineered system’</iof-av:semiFormalNaturalLanguageAxiom>
+		<iof-av:semiFormalNaturalLanguageAxiom xml:lang="en-US">if x is a ‘transport equipment role’ then x is an ‘equipment role’ that ‘has realization’ only ‘transport process’ and is ‘role of’ some ‘material artifact’ or ‘engineered system’</iof-av:semiFormalNaturalLanguageAxiom>
 	</owl:Class>
 	
 	<owl:Class rdf:about="&iof-constr;TransportProcess">
@@ -4522,7 +4518,7 @@ An Engineered System comprising all agents, equipment, facilities, software syst
 		<rdfs:label xml:lang="en-US">fixed transport installation mode</rdfs:label>
 		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/supplychain/SupplyChain/</rdfs:isDefinedBy>
 		<iof-av:adaptedFrom>https://docs.peppol.eu/logistics/codelist/UNECERec19/</iof-av:adaptedFrom>
-		<iof-av:naturalLanguageDefinition xml:lang="en-US">transpot of item via a fixed transport installation</iof-av:naturalLanguageDefinition>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">transport of goods via a fixed transport installation</iof-av:naturalLanguageDefinition>
 		<iof-av:symbol rdf:datatype="&xsd;decimal">7</iof-av:symbol>
 	</owl:NamedIndividual>
 	
@@ -4601,6 +4597,18 @@ An Engineered System comprising all agents, equipment, facilities, software syst
 		<iof-av:explanatoryNote xml:lang="en-US">not in Rec. 19; added by IOF-SC</iof-av:explanatoryNote>
 		<iof-av:naturalLanguageDefinition xml:lang="en-US">transport of goods and/or persons is by spacecraft beyond Earth&apos;s atmosphere</iof-av:naturalLanguageDefinition>
 	</owl:NamedIndividual>
+	
+	<owl:Class rdf:about="https://spec.industrialontologies.org/ontology/supplychain/SupplyChain/NAICSClassificationScheme">
+		<rdfs:subClassOf rdf:resource="&iof-constr;IndustryClassificationScheme"/>
+		<rdfs:label xml:lang="en-US">NAICS classification scheme</rdfs:label>
+		<rdfs:isDefinedBy>https://spec.industrialontologies.org/ontology/supplychain/SupplyChain/</rdfs:isDefinedBy>
+		<skos:example xml:lang="en-US">NAICS US 2022 Scheme; NAICS US 2017 Scheme</skos:example>
+		<iof-av:firstOrderLogicAxiom>NAICSClassificationScheme(x) →  IndustryClassificationScheme(x)</iof-av:firstOrderLogicAxiom>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">industry classification scheme that prescribes how business organizations are classified according to their economic activities and how the corresponding classifiers are formulated in accordance with an edition of the North American Industry Classification System (NAICS).</iof-av:naturalLanguageDefinition>
+		<iof-av:primitiveRationale xml:lang="en-US">See the general discussion and rationale for informational entities under ‘information content entity’. Additionally, full axiomatization of this construct requires the formalization of ‘economic activity’, which is currently unavailable.</iof-av:primitiveRationale>
+		<iof-av:semiFormalNaturalLanguageAxiom xml:lang="en-US">if x is a  &apos;naics classification scheme&apos; then x is an &apos;industry classification scheme&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+	</owl:Class>
 	
 	<owl:AllDifferent>
 		<owl:distinctMembers rdf:parseType="Collection">
