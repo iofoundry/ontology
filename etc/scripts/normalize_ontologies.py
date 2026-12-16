@@ -11,6 +11,9 @@ For every IOF ontology transitively imported by ``AboutIOFDev.rdf`` /
      e.g. ``core/meta/AnnotationVocabulary.rdf`` → ``.../ontology/core/meta/AnnotationVocabulary/``
      (see ``module_iri``); imports of the old IRI elsewhere are reported, not rewritten;
   2. sets ``iof-av:copyright`` on the ``owl:Ontology`` header (adding it if missing);
+  2a. sets ``dcterms:license`` on the header to the CC BY 4.0 URI as a typed
+     ``xsd:anyURI`` literal, adding it if missing and canonicalizing an existing
+     license annotation (including an older ``dc:license`` the hygiene shape rejects);
   3. sets ``owl:versionIRI`` to ``.../ontology/<version>/<path>`` (adding it if missing);
   4. adds ``rdfs:isDefinedBy <ontology IRI>`` to IOF entities (owl:Class,
      ObjectProperty, DatatypeProperty, NamedIndividual, AnnotationProperty) that
@@ -48,6 +51,14 @@ XSD = "http://www.w3.org/2001/XMLSchema#"
 CATALOG_NS = "{urn:oasis:names:tc:entity:xmlns:xml:catalog}"
 COPYRIGHT_HOLDER = "Open Applications Group"
 FIRST_COPYRIGHT_YEAR = 2022
+# License the ontologies are published under (hygiene: iof-h:OntologyLicense,
+# which requires dcterms:license -- an older dc:license does not satisfy it).
+LICENSE_URI = "https://creativecommons.org/licenses/by/4.0/"
+DCTERMS = "http://purl.org/dc/terms/"
+# License annotations the header may already carry, canonicalized to one
+# ``dcterms:license``. ``dc:license`` is Dublin Core *elements*, a different
+# property the hygiene shape does not accept.
+LICENSE_ELEMENTS = {"dcterms:license", "dc:license"}
 
 # Canonical prefix for each namespace (same table as correct_prefixes.rb).
 # Extend here to normalize more namespaces.
@@ -393,6 +404,49 @@ def fix_header(text: str, version: str, copyright_text: str) -> tuple[str, list[
     return text, msgs
 
 
+def fix_license(text: str, license_uri: str) -> tuple[str, list[str]]:
+    """Set ``dcterms:license`` on the ``owl:Ontology`` header to ``license_uri``,
+    as a typed ``xsd:anyURI`` literal.
+
+    Adds it when missing and canonicalizes an existing license annotation -- the
+    MIT URL, an untyped literal, or an older ``dc:license`` (Dublin Core
+    *elements*), which ``iof-h:OntologyLicense`` does not accept -- to the single
+    ``dcterms:license`` form. A second annotation is left for a person to resolve.
+    Running it twice is a no-op.
+    """
+    msgs: list[str] = []
+    text = ensure_namespace(text, "dcterms", DCTERMS)   # no-op when already declared
+    of = _reparse(text)
+    licenses = [c for c in of.onto.children if c.name in LICENSE_ELEMENTS]
+    xsd_ref = "&xsd;" if entities(text).get("xsd") == XSD else XSD
+    canonical = f'<dcterms:license rdf:datatype="{xsd_ref}anyURI">{license_uri}</dcterms:license>'
+
+    def current_value(el: Element) -> str:
+        if "rdf:resource" in el.attrs:
+            return expand(el.attrs["rdf:resource"], of.ents)
+        return expand(el.text, of.ents).strip()
+
+    def is_canonical(el: Element) -> bool:
+        if el.name != "dcterms:license" or el.empty or el.children:
+            return False
+        dt = el.attrs.get("rdf:datatype")
+        return dt is not None and expand(dt, of.ents) == XSD + "anyURI" and el.text.strip() == license_uri
+
+    if not licenses:
+        msgs.append(f"add dcterms:license <{license_uri}>")
+        text = insert_child(text, of.onto, canonical)
+        return text, msgs
+
+    for el in licenses[1:]:
+        msgs.append(f"::warning::extra {el.name} <{current_value(el)}> left unchanged; "
+                    "a single dcterms:license is expected, resolve by hand")
+    keep = licenses[0]
+    if not is_canonical(keep):
+        msgs.append(f"license {keep.name} <{current_value(keep)}> → dcterms:license <{license_uri}>")
+        text = text[:keep.start] + canonical + text[keep.end:]
+    return text, msgs
+
+
 def module_iri(path: Path, repo: Path) -> str:
     """The ontology IRI a module must have: its path under the repository, minus .rdf."""
     return IOF_BASE + path.relative_to(repo).with_suffix("").as_posix() + "/"
@@ -593,13 +647,14 @@ def fix_is_defined_by(text: str, add: set[str], correct: set[str]) -> tuple[str,
 # --------------------------------------------------------------------------- #
 
 def normalize(path: Path, repo: Path, version: str, copyright_text: str,
-              plan: DefinedByPlan) -> tuple[str, str, list[str]]:
+              license_uri: str, plan: DefinedByPlan) -> tuple[str, str, list[str]]:
     with path.open(encoding="utf-8", newline="") as f:
         original = f.read()
     text, msgs = original, []
     for step in (fix_prefixes,
                  lambda t: fix_ontology_iri(t, module_iri(path, repo)),
                  lambda t: fix_header(t, version, copyright_text),
+                 lambda t: fix_license(t, license_uri),
                  fix_language,
                  lambda t: fix_is_defined_by(t, plan.add.get(path, set()), plan.correct.get(path, set()))):
         text, m = step(text)
@@ -621,6 +676,8 @@ def main() -> int:
     ap.add_argument("--repo", default=".", help="ontology repository root (default: .)")
     ap.add_argument("--copyright", help="copyright text (default: 'Copyright (c) 2022, …, <version year> "
                     f"{COPYRIGHT_HOLDER}')")
+    ap.add_argument("--license", default=LICENSE_URI,
+                    help=f"dcterms:license URI (default: {LICENSE_URI})")
     ap.add_argument("--check", action="store_true", help="report what would change; write nothing; exit 1 if anything would")
     ap.add_argument("-q", "--quiet", action="store_true", help="only print files that change")
     args = ap.parse_args()
@@ -637,7 +694,7 @@ def main() -> int:
     changed = 0
     for path in files:
         rel = path.relative_to(repo)
-        original, text, msgs = normalize(path, repo, args.version, copyright_text, plan)
+        original, text, msgs = normalize(path, repo, args.version, copyright_text, args.license, plan)
         if text == original:
             if not args.quiet:
                 print(f"ok      {rel}")
