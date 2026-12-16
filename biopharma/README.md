@@ -552,6 +552,6 @@ When citing BMIC in an implementation, report, or publication, identify the IOF 
 
 ## License
 
-BMIC-authored ontology files are distributed under the MIT License as part of the IOF ontology repository. Imported, cached, or reused third-party ontology resources remain subject to their respective licenses.
+BMIC-authored ontology files are distributed under the Creative Commons Attribution 4.0 International License (CC BY 4.0) as part of the IOF ontology repository. Imported, cached, or reused third-party ontology resources remain subject to their respective licenses.
 
-<https://opensource.org/licenses/MIT>
+<https://creativecommons.org/licenses/by/4.0/>

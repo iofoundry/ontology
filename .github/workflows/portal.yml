@@ -51,14 +51,14 @@ jobs:
 
     steps:
       - name: Check out portal generator
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: wsobel/iof_ontology_portal
           ref: main
           ssh-key: ${{ secrets.PORTAL_REPO_DEPLOY_KEY }}
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -67,7 +67,7 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r requirements.txt
 
-      # The Jekyll site builds only under Ruby 3.4.2 (site/.ruby-version and
+      # The Jekyll site builds only under Ruby 3.4 (site/.ruby-version and
       # site/Gemfile.lock are git-ignored, so the version is pinned here).
       - name: Set up Ruby + Jekyll
         uses: ruby/setup-ruby@v1
@@ -80,7 +80,7 @@ jobs:
       # versions whose content fingerprint is unchanged (build/.portal-cache.json
       # + the built sites). Ontology checkouts (versions/) are always fresh.
       - name: Restore portal build cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             build

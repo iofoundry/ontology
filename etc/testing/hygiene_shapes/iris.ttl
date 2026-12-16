@@ -1,0 +1,141 @@
+##
+# IRI naming conventions.
+#
+# IRIs should follow the IOF naming guidelines: https://oagi.atlassian.net/wiki/x/AYBzYwE
+#
+# sh:pattern is an unanchored regular expression -- it matches anywhere in the IRI, as
+# the original SPARQL REGEX tests did -- so these checks catch the wrong namespace or a
+# badly cased name, not every stray character. All are warnings: a mismatch may be a
+# deliberate exception and should be reviewed, not fail the build.
+
+@prefix iof-h: <https://spec.industrialontologies.org/ontology/hygiene/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xs: <http://www.w3.org/2001/XMLSchema#> .
+
+##
+# Ontology IRIs: lower-case path segments, then the module name in UpperCamelCase,
+# ending in a slash, e.g. .../ontology/core/meta/AnnotationVocabulary/. The AboutIOFDev
+# and AboutIOFProd build manifests are not modules and are exempt from this check.
+
+iof-h:NonAboutOntologies
+	a sh:SPARQLTarget ;
+	rdfs:comment "Every owl:Ontology other than an AboutIOFDev or AboutIOFProd build manifest." ;
+	sh:prefixes <https://spec.industrialontologies.org/ontology/hygiene/> ;
+	sh:select """
+        SELECT ?this WHERE {
+            ?this a owl:Ontology .
+            FILTER (! regex(str(?this), "/AboutIOF(Dev|Prod)/$"))
+        }
+    """ ;
+	.
+
+iof-h:OntologyIRI
+	a sh:NodeShape ;
+	rdfs:label "ontology iri" ;
+	sh:message "IRI for ontology {$this} may be ill-formed" ;
+	sh:pattern "https://[a-z/.]+/ontology/([a-z]+/)+([A-Z][a-z]+)+/" ;
+	sh:severity sh:Warning ;
+	sh:target iof-h:NonAboutOntologies ;
+	.
+
+##
+# Class IRIs: the shared construct namespace and an UpperCamelCase name, e.g.
+# .../ontology/construct/MaterialArtifact.
+
+iof-h:ClassIRI
+	a sh:NodeShape ;
+	rdfs:label "class iri" ;
+	sh:message "IRI for class {$this} may be ill-formed" ;
+	sh:pattern "https://[a-z/.]+/ontology/construct/([A-Z][a-z]+)+" ;
+	sh:severity sh:Warning ;
+	sh:targetClass owl:Class ;
+	.
+
+iof-h:ClassIRINamespace
+	a sh:NodeShape ;
+	rdfs:label "class construct namespace" ;
+	sh:message "IRI for class {$this} is not in the construct namespace" ;
+	sh:pattern "https://[a-z/.]+/ontology/construct/.+" ;
+	sh:severity iof-h:Critical ;
+	sh:targetClass owl:Class ;
+	.
+
+##
+# Object and data property IRIs: the construct namespace and a lowerCamelCase name,
+# e.g. .../ontology/construct/hasFunction.
+
+iof-h:PropertyIRI
+	a sh:NodeShape ;
+	rdfs:label "property iri" ;
+	sh:message "IRI for property {$this} may be ill-formed" ;
+	sh:pattern "https://[a-z/.]+/ontology/construct/[a-z]+([A-Z][a-z]+)*" ;
+	sh:severity sh:Warning ;
+	sh:targetClass
+		owl:DatatypeProperty ,
+		owl:ObjectProperty
+		;
+	.
+
+iof-h:PropertyIRINamespace
+	a sh:NodeShape ;
+	rdfs:label "property construct namespace" ;
+	sh:message "IRI for property {$this} is not in the construct namespace" ;
+	sh:pattern "https://[a-z/.]+/ontology/construct/.+" ;
+	sh:severity iof-h:Critical ;
+	sh:targetClass
+		owl:DatatypeProperty ,
+		owl:ObjectProperty
+		;
+	.
+
+##
+# Annotation property IRIs: the annotation namespace and a lowerCamelCase name, e.g.
+# .../ontology/annotation/naturalLanguageDefinition.
+
+iof-h:AnnotationPropertyIRI
+	a sh:NodeShape ;
+	rdfs:label "annotation property iri" ;
+	sh:message "IRI for property {$this} may be ill-formed" ;
+	sh:pattern "https://[a-z/.]+/ontology/annotation/[a-z]+([A-Z][a-z]+)*" ;
+	sh:severity sh:Warning ;
+	sh:targetClass owl:AnnotationProperty ;
+	.
+
+iof-h:AnnotationPropertyNamespace
+	a sh:NodeShape ;
+	rdfs:label "annotation property namespace" ;
+	sh:message "IRI for property {$this} is not in the annotation namespace" ;
+	sh:pattern "https://[a-z/.]+/ontology/annotation/.+" ;
+	sh:severity iof-h:Critical ;
+	sh:targetClass owl:AnnotationProperty ;
+	.
+
+##
+# Individual property IRIs: the individual namespace and a UpperCamelCase name, e.g.
+# .../ontology/individual/JohnDoe.
+
+iof-h:IndividualPropertyNamespace
+	a sh:NodeShape ;
+	rdfs:label "individual property namespace" ;
+	sh:message "IRI for named individual {$this} is not in the individual namespace" ;
+	sh:pattern "https://[a-z/.]+/ontology/individual/.+" ;
+	sh:severity iof-h:Critical ;
+	sh:targetClass owl:NamedIndividual ;
+	.
+
+##
+# Every IRI that is the subject of a triple must use the spec. or dev. authority of
+# industrialontologies.org. Combined with the runner's focus filter this catches IOF
+# IRIs minted under another host, such as www.industrialontologies.org.
+
+iof-h:ResourceIRIAuthority
+	a sh:NodeShape ;
+	rdfs:label "resources iri" ;
+	sh:message "IRI for resource {$this} has foreign authority prefix." ;
+	sh:pattern "spec\\.industrialontologies\\.org" ;
+	sh:severity sh:Warning ;
+	sh:target iof-h:NamedSubjects ;
+	.
