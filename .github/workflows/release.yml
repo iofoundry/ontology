@@ -51,8 +51,16 @@ jobs:
         run: |
           git push origin "${{ steps.extract.outputs.branch }}"
 
+      # Push the moved tag with the automatic GITHUB_TOKEN, not RELEASE_TOKEN:
+      # GitHub does not start new workflow runs for pushes made with GITHUB_TOKEN,
+      # so re-pointing the tag here does not re-trigger this workflow. The branch
+      # push above keeps RELEASE_TOKEN so it still triggers build.yml on releases/*.
       - name: Move tag to release branch commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${GITHUB_REF_NAME}"
           git tag -f "${TAG}"
-          git push origin "refs/tags/${TAG}" --force
+          git -c http.https://github.com/.extraheader= \
+            push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "refs/tags/${TAG}" --force
