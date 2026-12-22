@@ -418,7 +418,7 @@ Include the affected construct IRI, release version, use case, and proposed chan
 
 ### License
 
-IOF Core is released under the MIT License.
+IOF Core is released under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
 
 ### Citation
 
