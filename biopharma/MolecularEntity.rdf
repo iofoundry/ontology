@@ -32,7 +32,7 @@
 	<owl:Ontology rdf:about="https://spec.industrialontologies.org/ontology/biopharma/MolecularEntity/">
 		<rdfs:label xml:lang="en-US">Molecular Entity Ontology</rdfs:label>
 		<dcterms:abstract xml:lang="en-US">This module contains terms and relations necessary for representing selected molecular entities in biopharmaceutical manufacturing, including molecular entity populations, molecular entity roles, chemical residues and moieties, biological sequences, proteins, glycans, glycoproteins, and glycosylation- and glycation-related residues. Many molecular entity terms are adapted from ChEBI and represented using IOF annotation conventions and modeling patterns to support consistent description of molecular structure, composition, and role.</dcterms:abstract>
-		<dcterms:license rdf:datatype="&xsd;anyURI">https://creativecommons.org/licenses/by/4.0/</dcterms:license>
+		<dcterms:license rdf:datatype="&xsd;anyURI">http://opensource.org/licenses/MIT</dcterms:license>
 		<dcterms:title xml:lang="en-US">BMIC Molecular Entity Ontology</dcterms:title>
 		<owl:imports rdf:resource="https://spec.industrialontologies.org/ontology/core/Core/"/>
 		<owl:versionIRI rdf:resource="https://spec.industrialontologies.org/ontology/202604/biopharma/MolecularEntity/"/>
@@ -639,6 +639,29 @@
 		<iof-av:semiFormalNaturalLanguageAxiom xml:lang="en-US">if x is a &apos;core pentasaccharide N-glycan moiety&apos; then x is an &apos;N-glycan moiety&apos; and x is a &apos;proper continuant part of at all times&apos; some &apos;N4-glycosyl-L-asparagine&apos;</iof-av:semiFormalNaturalLanguageAxiom>
 	</owl:Class>
 	
+	<owl:Class rdf:about="&iof-constr;DNAGenome">
+		<rdfs:subClassOf rdf:resource="&iof-constr;Genome"/>
+		<rdfs:subClassOf>
+			<owl:Restriction>
+				<owl:onProperty rdf:resource="&bfo;BFO_0000110"/>
+				<owl:someValuesFrom rdf:resource="&iof-constr;DeoxyribonucleicAcid"/>
+			</owl:Restriction>
+		</rdfs:subClassOf>
+		<rdfs:label xml:lang="en-US">DNA genome</rdfs:label>
+		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/MolecularEntity/</rdfs:isDefinedBy>
+		<owl:disjointWith rdf:resource="&iof-constr;RNAGenome"/>
+		<skos:example>The complete single-stranded DNA genome of a parvovirus; the complete nuclear genome of a CHO cell; the mitochondrial genome of a human cell.</skos:example>
+		<iof-av:adaptedFrom>https://www.genome.gov/genetics-glossary/Genome; https://www.ncbi.nlm.nih.gov/books/NBK8181/; https://ictv.global/report/chapter/hepadnaviridae/hepadnaviridae</iof-av:adaptedFrom>
+		<iof-av:counterExample>An RNA genome; an isolated DNA fragment that does not constitute a complete genome.</iof-av:counterExample>
+		<iof-av:explanatoryNote>1) A DNA genome may consist of one or more DNA molecules, which may be single-stranded, double-stranded, or partially double-stranded.
+2) The classification of a genome as a DNA genome is based on its genomic material rather than associated non-genomic constituents. For example, the RNA primer attached to the DNA genome of hepatitis B virus does not change its classification as a DNA genome.</iof-av:explanatoryNote>
+		<iof-av:firstOrderLogicAxiom>DNAGenome(x) → Genome(x) ∧ ∃y (hasContinuantPartAtAllTimes(x, y) ∧ DeoxyribonucleicAcid(y)) ∧ ¬RNAGenome(x)</iof-av:firstOrderLogicAxiom>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">genome consisting solely of DNA</iof-av:naturalLanguageDefinition>
+		<iof-av:primitiveRationale>There are insufficient constructs available to create a set of necessary and sufficient conditions that restrict the composition of a genome to DNA without imposing unintended restrictions on the types of its constituent parts.</iof-av:primitiveRationale>
+		<iof-av:semiFormalNaturalLanguageAxiom>if x is a &apos;DNA genome&apos; then x is a &apos;genome&apos; that &apos;has continuant part at all times&apos; some &apos;deoxyribonucleic acid&apos; and x is not an &apos;RNA genome&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+	</owl:Class>
+	
 	<owl:Class rdf:about="&iof-constr;DeamidatedResidue">
 		<rdfs:subClassOf rdf:resource="&iof-constr;ModifiedAminoAcidResidue"/>
 		<rdfs:label xml:lang="en-US">deamidated residue</rdfs:label>
@@ -800,6 +823,24 @@
 		<iof-av:naturalLanguageDefinition xml:lang="en-US">monosaccharide residue that is the remaining portion of galactose after formation of a glycosidic bond</iof-av:naturalLanguageDefinition>
 		<iof-av:primitiveRationale xml:lang="en-US">This term is expected to remain primitive as the detailed treatment of chemical bonds, structure and formation is outside of the current scope of IOF. Other biological and chemical ontologies should be used for these purposes</iof-av:primitiveRationale>
 		<iof-av:semiFormalNaturalLanguageAxiom xml:lang="en-US">if x is a &apos;galactose residue&apos; then x is a &apos;monosaccharide residue&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+	</owl:Class>
+	
+	<owl:Class rdf:about="&iof-constr;Genome">
+		<rdfs:subClassOf rdf:resource="&bfo;BFO_0000040"/>
+		<rdfs:label xml:lang="en-US">genome</rdfs:label>
+		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/MolecularEntity/</rdfs:isDefinedBy>
+		<skos:example>The complete nuclear genome of a CHO cell; the mitochondrial genome of a human cell; a complete bacterial genome; the complete genome of a viral particle, whether segmented or non-segmented; the genome of a viroid.</skos:example>
+		<iof-av:adaptedFrom>http://purl.obolibrary.org/obo/GENO_0000108; https://www.genome.gov/genetics-glossary/Genome; https://www.ncbi.nlm.nih.gov/books/NBK8181/; https://ictv.global/report/chapter/viroids/viroids</iof-av:adaptedFrom>
+		<iof-av:counterExample>An isolated gene that does not constitute a complete genome; a messenger RNA transcript of a cellular gene; a nucleotide sequence record; chromatin considered together with its associated proteins.</iof-av:counterExample>
+		<iof-av:explanatoryNote>1) A genome may consist of one or more nucleic acid molecules. Depending on the biological context, it may comprise chromosomal and extrachromosomal genetic material or refer to a nuclear or organellar genome. A complete set of genetic material does not require every physical copy present in a cell.
+2) A genome is distinguished from its packaging and associated non-genomic constituents, such as histones, capsid proteins and non-genomic primers. A genome is also distinct from its nucleotide sequence representation.
+3) A complete genome may exist independently of the biological entity from which it was isolated. Completeness does not imply functionality, replication competence or infectivity.
+4) Although DNA and RNA constitute the genomic material of known naturally occurring biological systems, the class genome is not exhaustively partitioned into DNA and RNA genomes.</iof-av:explanatoryNote>
+		<iof-av:firstOrderLogicAxiom>Genome(x) → MaterialEntity(x)</iof-av:firstOrderLogicAxiom>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">material entity that constitutes a complete set of genetic material of an organism, cell, cellular organelle, virus, or subviral agent</iof-av:naturalLanguageDefinition>
+		<iof-av:primitiveRationale>There are insufficient constructs available to create a set of necessary and sufficient conditions.</iof-av:primitiveRationale>
+		<iof-av:semiFormalNaturalLanguageAxiom>if x is a &apos;genome&apos; then x is a &apos;material entity&apos;</iof-av:semiFormalNaturalLanguageAxiom>
 	</owl:Class>
 	
 	<owl:Class rdf:about="&iof-constr;GlycatedResidue">
@@ -2081,6 +2122,28 @@
 		<iof-av:naturalLanguageDefinition xml:lang="en-US">amino acid that is normally incorporated into polypeptide chains by ribosomal translation</iof-av:naturalLanguageDefinition>
 		<iof-av:primitiveRationale xml:lang="en-US">See the primitive rationale under molecular entity</iof-av:primitiveRationale>
 		<iof-av:semiFormalNaturalLanguageAxiom xml:lang="en-US">if x is a &apos;proteinogenic amino acid&apos; then x is an &apos;amino acid&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+	</owl:Class>
+	
+	<owl:Class rdf:about="&iof-constr;RNAGenome">
+		<rdfs:subClassOf rdf:resource="&iof-constr;Genome"/>
+		<rdfs:subClassOf>
+			<owl:Restriction>
+				<owl:onProperty rdf:resource="&bfo;BFO_0000110"/>
+				<owl:someValuesFrom rdf:resource="&iof-constr;RibonucleicAcid"/>
+			</owl:Restriction>
+		</rdfs:subClassOf>
+		<rdfs:label xml:lang="en-US">RNA genome</rdfs:label>
+		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/MolecularEntity/</rdfs:isDefinedBy>
+		<skos:example>The complete RNA genome of a coronavirus; the complete segmented RNA genome of an influenza A virus; the circular RNA genome of a viroid.</skos:example>
+		<iof-av:adaptedFrom>https://www.ncbi.nlm.nih.gov/books/NBK8181/; https://ictv.global/report_9th/RNAneg/Orthomyxoviridae; https://ictv.global/report/chapter/viroids/viroids</iof-av:adaptedFrom>
+		<iof-av:counterExample>A DNA genome; an isolated cellular messenger RNA transcript.</iof-av:counterExample>
+		<iof-av:explanatoryNote>1) An RNA genome may consist of one or more RNA molecules, which may be single-stranded or double-stranded.
+2) The classification of a genome as an RNA genome is based on its genomic material rather than associated non-genomic constituents or replication intermediates. For example, the DNA intermediate produced during retroviral replication does not change the classification of the retroviral RNA genome.</iof-av:explanatoryNote>
+		<iof-av:firstOrderLogicAxiom>RNAGenome(x) → Genome(x) ∧ ∃y (hasContinuantPartAtAllTimes(x, y) ∧ RibonucleicAcid(y)) ∧ ¬DNAGenome(x)</iof-av:firstOrderLogicAxiom>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">genome consisting solely of RNA</iof-av:naturalLanguageDefinition>
+		<iof-av:primitiveRationale>There are insufficient constructs available to create a set of necessary and sufficient conditions that restrict the composition of a genome to RNA without imposing unintended restrictions on the types of its constituent parts.</iof-av:primitiveRationale>
+		<iof-av:semiFormalNaturalLanguageAxiom>if x is an &apos;RNA genome&apos; then x is a &apos;genome&apos; that &apos;has continuant part at all times&apos; some &apos;ribonucleic acid&apos; and x is not a &apos;DNA genome&apos;</iof-av:semiFormalNaturalLanguageAxiom>
 	</owl:Class>
 	
 	<owl:Class rdf:about="&iof-constr;RibonucleicAcid">

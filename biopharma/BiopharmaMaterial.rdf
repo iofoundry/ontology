@@ -46,7 +46,7 @@
 		<dcterms:contributor>Stephen J. Granite, CrownPoint Technologies, LLC</dcterms:contributor>
 		<dcterms:contributor>Stephen Kahmann, CrownPoint Technologies, LLC</dcterms:contributor>
 		<dcterms:creator>NIIMBL BD-1 Ontology Group</dcterms:creator>
-		<dcterms:license rdf:datatype="&xsd;anyURI">https://creativecommons.org/licenses/by/4.0/</dcterms:license>
+		<dcterms:license rdf:datatype="&xsd;anyURI">http://opensource.org/licenses/MIT</dcterms:license>
 		<dcterms:title xml:lang="en-US">NIIMBL Material Ontology</dcterms:title>
 		<owl:imports rdf:resource="https://spec.industrialontologies.org/ontology/biopharma/BiopharmaReferenceOntologyAttributes/"/>
 		<owl:imports rdf:resource="https://spec.industrialontologies.org/ontology/biopharma/MolecularEntity/"/>
@@ -1281,6 +1281,31 @@ phenol red acting as a pH indicator rather than stabilizer; pure acetic acid lac
 		<iof-av:semiFormalNaturalLanguageDefinition xml:lang="en-US">every instance of &apos;cultured cell population&apos; is defined as exactly an instance of &apos;cell population&apos; that &apos;has member part at some time&apos; some &apos;cultured cell&apos; and &apos;has member part at some time&apos; only &apos;cultured cell&apos;</iof-av:semiFormalNaturalLanguageDefinition>
 	</owl:Class>
 	
+	<owl:Class rdf:about="&iof-constr;DNAVirus">
+		<rdfs:subClassOf rdf:resource="&iof-constr;Virus"/>
+		<rdfs:label xml:lang="en-US">DNA virus</rdfs:label>
+		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/BiopharmaMaterial/</rdfs:isDefinedBy>
+		<owl:equivalentClass>
+			<owl:Class>
+				<owl:intersectionOf rdf:parseType="Collection">
+					<rdf:Description rdf:about="&iof-constr;Virus">
+					</rdf:Description>
+					<owl:Restriction>
+						<owl:onProperty rdf:resource="&bfo;BFO_0000178"/>
+						<owl:someValuesFrom rdf:resource="&iof-constr;DNAGenome"/>
+					</owl:Restriction>
+				</owl:intersectionOf>
+			</owl:Class>
+		</owl:equivalentClass>
+		<skos:example>Adenovirus; parvovirus; hepatitis B virus; herpes simplex virus.</skos:example>
+		<iof-av:adaptedFrom>http://id.nlm.nih.gov/mesh/D004267; https://www.ncbi.nlm.nih.gov/books/NBK8174/</iof-av:adaptedFrom>
+		<iof-av:counterExample>Influenza virus; reovirus.</iof-av:counterExample>
+		<iof-av:firstOrderLogicDefinition>DNAVirus(x) ↔ Virus(x) ∧ ∃y (hasContinuantPartAtSomeTime(x, y) ∧ DNAGenome(y))</iof-av:firstOrderLogicDefinition>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">false</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">virus whose genome is a DNA genome</iof-av:naturalLanguageDefinition>
+		<iof-av:semiFormalNaturalLanguageDefinition>every instance of &apos;DNA virus&apos; is defined as exactly an instance of &apos;virus&apos; that &apos;has continuant part at some time&apos; some &apos;DNA genome&apos;</iof-av:semiFormalNaturalLanguageDefinition>
+	</owl:Class>
+	
 	<owl:Class rdf:about="&iof-constr;Dead">
 		<rdfs:subClassOf rdf:resource="&iof-constr;ViabilityStatus"/>
 		<rdfs:label xml:lang="en-US">dead</rdfs:label>
@@ -1400,6 +1425,46 @@ phenol red acting as a pH indicator rather than stabilizer; pure acetic acid lac
 		<iof-av:firstOrderLogicDefinition>DeadCellPopulation(x) ↔ CellPopulation(x) ∧ ∃y(Cell(y) ∧ ∃q(Dead(q) ∧ hasQuality(y, q)) ∧ hasMemberPartAtSomeTime(x, y)) ∧ ∀z(hasMemberPartAtSomeTime(x, z) → (Cell(z) ∧ ∃r(Dead(r) ∧ hasQuality(z, r))))</iof-av:firstOrderLogicDefinition>
 		<iof-av:naturalLanguageDefinition xml:lang="en-US">cell population consisting of only dead cells</iof-av:naturalLanguageDefinition>
 		<iof-av:semiFormalNaturalLanguageDefinition xml:lang="en-US">every instance of &apos;dead cell population&apos; is defined as exactly an instance of &apos;cell population&apos; that &apos;has member part at some time&apos; some (&apos;cell&apos; that &apos;has quality&apos; some &apos;dead&apos;) and &apos;has member part at some time&apos; only (&apos;cell&apos; that &apos;has quality&apos; some &apos;dead&apos;)</iof-av:semiFormalNaturalLanguageDefinition>
+	</owl:Class>
+	
+	<owl:Class rdf:about="&iof-constr;Detergent">
+		<rdfs:subClassOf rdf:resource="&bfo;BFO_0000040"/>
+		<rdfs:label xml:lang="en-US">detergent</rdfs:label>
+		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/BiopharmaMaterial/</rdfs:isDefinedBy>
+		<owl:equivalentClass>
+			<owl:Class>
+				<owl:intersectionOf rdf:parseType="Collection">
+					<rdf:Description rdf:about="&bfo;BFO_0000040">
+					</rdf:Description>
+					<owl:Restriction>
+						<owl:onProperty rdf:resource="&iof-constr;hasRole"/>
+						<owl:someValuesFrom rdf:resource="&iof-constr;DetergentRole"/>
+					</owl:Restriction>
+				</owl:intersectionOf>
+			</owl:Class>
+		</owl:equivalentClass>
+		<skos:example>sodium dodecyl sulfate used for equipment cleaning; CHAPS used for membrane protein solubilization; Triton X-100 used for viral inactivation</skos:example>
+		<iof-av:adaptedFrom>https://goldbook.iupac.org/terms/view/D01643; http://purl.obolibrary.org/obo/CHEBI_27780</iof-av:adaptedFrom>
+		<iof-av:explanatoryNote>See the expanded definition under the corresponding role class. The term is formalized here as a defined class by referring to its corresponding role class and exists primarily for ontological modeling and implementation convenience.</iof-av:explanatoryNote>
+		<iof-av:firstOrderLogicDefinition>Detergent(x) ↔ MaterialEntity(x) ∧ ∃r (DetergentRole(r) ∧ hasRole(x,r))</iof-av:firstOrderLogicDefinition>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">material entity with a detergent role</iof-av:naturalLanguageDefinition>
+		<iof-av:semiFormalNaturalLanguageDefinition>every instance of &apos;detergent&apos; is defined as exactly an instance of &apos;material entity&apos; that &apos;has role&apos; some &apos;detergent role&apos;</iof-av:semiFormalNaturalLanguageDefinition>
+	</owl:Class>
+	
+	<owl:Class rdf:about="&iof-constr;DetergentRole">
+		<rdfs:subClassOf rdf:resource="&iof-constr;SurfactantRole"/>
+		<rdfs:label xml:lang="en-US">detergent role</rdfs:label>
+		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/BiopharmaMaterial/</rdfs:isDefinedBy>
+		<skos:example>the detergent role held by sodium dodecyl sulfate when used for equipment cleaning; the detergent role held by CHAPS when used for membrane protein solubilization; the detergent role held by Triton X-100 when used for viral inactivation</skos:example>
+		<iof-av:adaptedFrom>https://goldbook.iupac.org/terms/view/D01643; http://purl.obolibrary.org/obo/CHEBI_27780; http://purl.allotrope.org/ontologies/role#AFRL_0000223; https://doi.org/10.1074/jbc.R100031200; https://www.ncbi.nlm.nih.gov/books/NBK26878/; https://www.thermofisher.com/us/en/home/life-science/protein-biology/protein-biology-learning-center/protein-biology-resource-library/pierce-protein-methods/detergents-cell-lysis-protein-extraction.html</iof-av:adaptedFrom>
+		<iof-av:counterExample>the surfactant role held by a material entity when used solely to improve the wetting of a surface</iof-av:counterExample>
+		<iof-av:explanatoryNote>1) In biochemistry and biopharmaceutical manufacturing, detergents are used for applications beyond conventional cleaning, including cell lysis, membrane protein extraction, and viral inactivation.
+2) A material entity holding a detergent role may be a pure substance or a mixture containing amphiphilic constituents.</iof-av:explanatoryNote>
+		<iof-av:firstOrderLogicAxiom>DetergentRole(x) → SurfactantRole(x)</iof-av:firstOrderLogicAxiom>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">surfactant role held by a material entity when it is used, or planned to be used, for cleaning, for the extraction or solubilization of hydrophobic material, or for the disruption of hydrophobic associations, by virtue of the amphiphilic properties of its constituents</iof-av:naturalLanguageDefinition>
+		<iof-av:primitiveRationale>There are insufficient constructs available to create a set of necessary and sufficient conditions.</iof-av:primitiveRationale>
+		<iof-av:semiFormalNaturalLanguageAxiom>if x is a &apos;detergent role&apos; then x is a &apos;surfactant role&apos;</iof-av:semiFormalNaturalLanguageAxiom>
 	</owl:Class>
 	
 	<owl:Class rdf:about="&iof-constr;DissolutionRole">
@@ -1546,6 +1611,21 @@ phenol red acting as a pH indicator rather than stabilizer; pure acetic acid lac
 		<iof-av:semiFormalNaturalLanguageAxiom xml:lang="en-US">if x is an &apos;emulsion propensity&apos; then x is a &apos;disposition&apos; that is the &apos;disposition of&apos; some &apos;material entity&apos;</iof-av:semiFormalNaturalLanguageAxiom>
 	</owl:Class>
 	
+	<owl:Class rdf:about="&iof-constr;EndogenousVirus">
+		<rdfs:subClassOf rdf:resource="&iof-constr;Virus"/>
+		<rdfs:label xml:lang="en-US">endogenous virus</rdfs:label>
+		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/BiopharmaMaterial/</rdfs:isDefinedBy>
+		<skos:example>endogenous retrovirus associated with a CHO cell line; Epstein-Barr virus used to immortalize a cell line; bovine papillomavirus introduced during cell line development</skos:example>
+		<iof-av:adaptedFrom>https://database.ich.org/sites/default/files/ICH_Q5A%28R2%29_Guideline_2023_1101.pdf</iof-av:adaptedFrom>
+		<iof-av:counterExample>a virus introduced into a cell culture through contaminated raw material</iof-av:counterExample>
+		<iof-av:explanatoryNote>The term follows the broader regulatory meaning established in ICH Q5A(R2), encompassing both naturally inherited endogenous retroviruses and intentionally introduced, non-integrated viruses. In other regulatory and biological contexts, the term may be restricted to viruses whose integrated genetic material is inherited.</iof-av:explanatoryNote>
+		<iof-av:firstOrderLogicAxiom>EndogenousVirus(x) → Virus(x)</iof-av:firstOrderLogicAxiom>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">virus whose genome is stably integrated into the germline genome of the species from which a cell line is derived, or virus introduced into cells as part of a planned cell line development process</iof-av:naturalLanguageDefinition>
+		<iof-av:primitiveRationale>There are insufficient constructs for creating a set of necessary and sufficient conditions</iof-av:primitiveRationale>
+		<iof-av:semiFormalNaturalLanguageAxiom>if x is an &apos;endogenous virus&apos; then x is a &apos;virus&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+	</owl:Class>
+	
 	<owl:Class rdf:about="&iof-constr;EnergySubstrateRole">
 		<rdfs:subClassOf rdf:resource="&iof-constr;NutrientRole"/>
 		<rdfs:label xml:lang="en-US">energy substrate role</rdfs:label>
@@ -1558,6 +1638,37 @@ phenol red acting as a pH indicator rather than stabilizer; pure acetic acid lac
 		<iof-av:naturalLanguageDefinition xml:lang="en-US">nutrient role held by a material entity that is metabolized in cellular pathways to generate adenosine triphosphate, reducing equivalents, or other forms of metabolic energy required for growth, maintenance, or biosynthesis</iof-av:naturalLanguageDefinition>
 		<iof-av:primitiveRationale xml:lang="en-US">This term is expected to remain primitive as the detailed treatment of biochemical processes is outside of the current scope of IOF. Other biological and chemical ontologies should be used for these purposes</iof-av:primitiveRationale>
 		<iof-av:semiFormalNaturalLanguageAxiom xml:lang="en-US">if x is an &apos;energy substrate role&apos; then x is a &apos;nutrient role&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+	</owl:Class>
+	
+	<owl:Class rdf:about="&iof-constr;EnvelopedVirus">
+		<rdfs:subClassOf rdf:resource="&iof-constr;Virus"/>
+		<rdfs:label xml:lang="en-US">enveloped virus</rdfs:label>
+		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/BiopharmaMaterial/</rdfs:isDefinedBy>
+		<owl:equivalentClass>
+			<owl:Class>
+				<owl:intersectionOf rdf:parseType="Collection">
+					<rdf:Description rdf:about="&iof-constr;Virus">
+					</rdf:Description>
+					<owl:Restriction>
+						<owl:onProperty rdf:resource="&bfo;BFO_0000178"/>
+						<owl:someValuesFrom rdf:resource="&iof-constr;ViralEnvelope"/>
+					</owl:Restriction>
+				</owl:intersectionOf>
+			</owl:Class>
+		</owl:equivalentClass>
+		<skos:example>influenza A virus; xenotropic murine leukemia virus; herpes simplex virus; hepatitis D virus</skos:example>
+		<iof-av:adaptedFrom>https://database.ich.org/sites/default/files/ICH_Q5A%28R2%29_Guideline_2023_1101.pdf</iof-av:adaptedFrom>
+		<iof-av:adaptedFrom>https://doi.org/10.1146/annurev-virology-031413-085359</iof-av:adaptedFrom>
+		<iof-av:explanatoryNote>1) Classification as an enveloped virus does not imply that the viral envelope is present or intact at every time during the existence of the virus.
+2) Enveloped viruses are generally susceptible to viral inactivation mechanisms that disrupt the viral envelope, such as solvent/detergent treatment.</iof-av:explanatoryNote>
+		<iof-av:explanatoryNote>1) Classification as an enveloped virus does not imply that the viral envelope is present or intact throughout the existence of the virus.
+2) Enveloped viruses are generally susceptible to viral inactivation mechanisms that disrupt the viral envelope, such as solvent/detergent treatment.</iof-av:explanatoryNote>
+		<iof-av:firstOrderLogicAxiom>EnvelopedVirus(x) ↔ Virus(x) ∧ ∃y (ViralEnvelope(y) ∧ hasContinuantPartAtSomeTime(x, y))</iof-av:firstOrderLogicAxiom>
+		<iof-av:firstOrderLogicDefinition>EnvelopedVirus(x) ↔ Virus(x) ∧ ∃y (ViralEnvelope(y) ∧ hasContinuantPartAtSomeTime(x, y))</iof-av:firstOrderLogicDefinition>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">false</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">virus that has a viral envelope as a part</iof-av:naturalLanguageDefinition>
+		<iof-av:semiFormalNaturalLanguageAxiom>x is an &apos;enveloped virus&apos; if and only if x is a &apos;virus&apos; that &apos;has continuant part at some time&apos; some &apos;viral envelope&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+		<iof-av:semiFormalNaturalLanguageDefinition>x is an &apos;enveloped virus&apos; if and only if x is a &apos;virus&apos; that &apos;has continuant part at some time&apos; some &apos;viral envelope&apos;</iof-av:semiFormalNaturalLanguageDefinition>
 	</owl:Class>
 	
 	<owl:Class rdf:about="&iof-constr;EquilibriumSaturationConcentration">
@@ -1850,12 +1961,35 @@ Leachables: material entities that migrate from manufacturing components/systems
 		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/BiopharmaMaterial/</rdfs:isDefinedBy>
 		<skos:example xml:lang="en-US">A HEK293 cell that has been infected by an adenovirus vector; MDCK cell infected by influenza virus; A CHO cell infected by vesicular stomatitis virus (VSV)</skos:example>
 		<iof-av:adaptedFrom>http://purl.obolibrary.org/obo/NCIT_C93037</iof-av:adaptedFrom>
-		<iof-av:counterExample xml:lang="en-US">A HEK293T cell that has been transduced with a replication-deficient AAV vector to express a therapeutic gene</iof-av:counterExample>
+		<iof-av:counterExample>A HEK293T cell transduced with a replication-deficient AAV vector solely for the delivery and expression of a transgene, without an established viral infection</iof-av:counterExample>
 		<iof-av:firstOrderLogicAxiom>InfectedHostCell(x) → Cell(x)</iof-av:firstOrderLogicAxiom>
 		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
 		<iof-av:naturalLanguageDefinition xml:lang="en-US">cell that is infected by a virus or another type of microorganism</iof-av:naturalLanguageDefinition>
 		<iof-av:primitiveRationale xml:lang="en-US">There are insufficient constructs available to create a set of necessary and sufficient conditions.</iof-av:primitiveRationale>
 		<iof-av:semiFormalNaturalLanguageAxiom xml:lang="en-US">if x is an &apos;infected host cell&apos; then x is a &apos;cell&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+	</owl:Class>
+	
+	<owl:Class rdf:about="&iof-constr;Infectivity">
+		<rdfs:subClassOf rdf:resource="&bfo;BFO_0000016"/>
+		<rdfs:subClassOf>
+			<owl:Restriction>
+				<owl:onProperty rdf:resource="&iof-constr;dispositionOf"/>
+				<owl:someValuesFrom rdf:resource="&bfo;BFO_0000040"/>
+			</owl:Restriction>
+		</rdfs:subClassOf>
+		<rdfs:label xml:lang="en-US">infectivity</rdfs:label>
+		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/BiopharmaMaterial/</rdfs:isDefinedBy>
+		<skos:example>the infectivity of a viral particle capable of initiating infection in a susceptible mammalian cell; the infectivity of a bacteriophage capable of initiating infection in a susceptible bacterial cell</skos:example>
+		<iof-av:adaptedFrom>https://www.sciencedirect.com/topics/biochemistry-genetics-and-molecular-biology/virus-infectivity and https://pmc.ncbi.nlm.nih.gov/articles/PMC10796065/</iof-av:adaptedFrom>
+		<iof-av:explanatoryNote>1) Realization of infectivity depends on the susceptibility of the host and the prevailing conditions.
+	2) Infectivity does not necessarily imply pathogenicity or the ability to complete a replication cycle. Infectivity denotes a disposition rather than the probability of infection or the experimentally determined infectious titer.
+	3) In the context of viral safety evaluation, ICH Q5A(R2) distinguishes between the detection of viral particles and the detection of infectious viruses. The presence of viral particles alone does not establish infectivity. Viral infectivity is evaluated using biological assays under specified experimental conditions (https://database.ich.org/sites/default/files/ICH_Q5A%28R2%29_Guideline_2023_1101.pdf).</iof-av:explanatoryNote>
+		<iof-av:firstOrderLogicAxiom>Infectivity(x) → Disposition(x) ∧ ∃m (MaterialEntity(m) ∧ dispositionOf(x, m))</iof-av:firstOrderLogicAxiom>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">disposition of a material entity to initiate an infection</iof-av:naturalLanguageDefinition>
+		<iof-av:primitiveRationale>There are insufficient constructs for creating a set of necessary and sufficient conditions</iof-av:primitiveRationale>
+		<iof-av:semiFormalNaturalLanguageAxiom>if x is an &apos;infectivity&apos; then x is a &apos;disposition&apos; that is the &apos;disposition of&apos; some &apos;material entity&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+		<iof-av:synonym xml:lang="en-US">infectivity disposition</iof-av:synonym>
 	</owl:Class>
 	
 	<owl:Class rdf:about="&iof-constr;InoculumRole">
@@ -1905,6 +2039,29 @@ Leachables: material entities that migrate from manufacturing components/systems
 		<iof-av:naturalLanguageDefinition xml:lang="en-US">stock solution role held by a solution when the solution is prepared by diluting another stock solution and is used, or planned to be used, to prepare further dilutions</iof-av:naturalLanguageDefinition>
 		<iof-av:primitiveRationale xml:lang="en-US">There are insufficient constructs to create a set of necessary and sufficient conditions</iof-av:primitiveRationale>
 		<iof-av:semiFormalNaturalLanguageAxiom xml:lang="en-US">if x is an &apos;intermediate stock solution role&apos; then x is a &apos;stock solution role&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+	</owl:Class>
+	
+	<owl:Class rdf:about="&iof-constr;IonicStrength">
+		<rdfs:subClassOf rdf:resource="&bfo;BFO_0000019"/>
+		<rdfs:subClassOf>
+			<owl:Restriction>
+				<owl:onProperty rdf:resource="&iof-constr;qualityOf"/>
+				<owl:someValuesFrom rdf:resource="&iof-constr;Solution"/>
+			</owl:Restriction>
+		</rdfs:subClassOf>
+		<rdfs:label xml:lang="en-US">ionic strength</rdfs:label>
+		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/BiopharmaMaterial/</rdfs:isDefinedBy>
+		<skos:example>a 0.1 mol/L sodium chloride solution has an ionic strength of 0.1 mol/L, whereas a 0.1 mol/L calcium chloride solution has an ionic strength of 0.3 mol/L, assuming complete dissociation</skos:example>
+		<iof-av:adaptedFrom>https://goldbook.iupac.org/terms/view/I03180; https://studylib.net/doc/27942098/fundamentals-of-analytical-chemistry-9e-skoog-west</iof-av:adaptedFrom>
+		<iof-av:counterExample>the electrical conductivity of a solution; the net electric charge of a solution</iof-av:counterExample>
+		<iof-av:explanatoryNote>1) Abundance refers to the amount of each ionic species relative to the volume of the solution or the mass of the solvent, depending on the basis used to express ionic strength.
+2) Ionic strength is calculated as half the sum of the amount concentrations or molalities of all ionic species in a solution, each weighted by the square of its charge number. Consequently, multivalent ions contribute more to ionic strength than monovalent ions at equal amount concentrations or molalities, irrespective of the sign of their charge.
+3) Ionic strength influences electrostatic interactions between dissolved species and consequently affects their activities and chemical equilibria.</iof-av:explanatoryNote>
+		<iof-av:firstOrderLogicAxiom>IonicStrength(x) → Quality(x) ∧ ∃y (Solution(y) ∧ qualityOf(x,y))</iof-av:firstOrderLogicAxiom>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">quality of a solution that characterizes the abundance of its ionic species taking into account their electric charges</iof-av:naturalLanguageDefinition>
+		<iof-av:primitiveRationale>There are insufficient constructs available to create a set of necessary and sufficient conditions.</iof-av:primitiveRationale>
+		<iof-av:semiFormalNaturalLanguageAxiom>if x is an &apos;ionic strength&apos; then x is a &apos;quality&apos; that is the &apos;quality of&apos; some &apos;solution&apos;</iof-av:semiFormalNaturalLanguageAxiom>
 	</owl:Class>
 	
 	<owl:Class rdf:about="&iof-constr;IsoelectricPoint">
@@ -2371,6 +2528,41 @@ Leachables: material entities that migrate from manufacturing components/systems
 		<iof-av:naturalLanguageDefinition xml:lang="en-US">nutrient role held by a material entity that provides nitrogen for synthesis of amino acids, nucleotides, and other nitrogen-containing cellular material</iof-av:naturalLanguageDefinition>
 		<iof-av:primitiveRationale xml:lang="en-US">This term is expected to remain primitive as the detailed treatment of biochemical processes is outside of the current scope of IOF. Other biological and chemical ontologies should be used for these purposes</iof-av:primitiveRationale>
 		<iof-av:semiFormalNaturalLanguageAxiom xml:lang="en-US">if x is a &apos;nitrogen source role&apos; then x is a &apos;nutrient role&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+	</owl:Class>
+	
+	<owl:Class rdf:about="&iof-constr;NonEnvelopedVirus">
+		<rdfs:subClassOf rdf:resource="&iof-constr;Virus"/>
+		<rdfs:label xml:lang="en-US">non-enveloped virus</rdfs:label>
+		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/BiopharmaMaterial/</rdfs:isDefinedBy>
+		<owl:equivalentClass>
+			<owl:Class>
+				<owl:intersectionOf rdf:parseType="Collection">
+					<rdf:Description rdf:about="&iof-constr;Virus">
+					</rdf:Description>
+					<owl:Class>
+						<owl:complementOf>
+							<owl:Restriction>
+								<owl:onProperty rdf:resource="&bfo;BFO_0000178"/>
+								<owl:someValuesFrom rdf:resource="&iof-constr;ViralEnvelope"/>
+							</owl:Restriction>
+						</owl:complementOf>
+					</owl:Class>
+				</owl:intersectionOf>
+			</owl:Class>
+		</owl:equivalentClass>
+		<skos:altLabel xml:lang="en-US">nonenveloped virus</skos:altLabel>
+		<skos:example>minute virus of mice; adenovirus; reovirus; hepatitis A virus</skos:example>
+		<iof-av:adaptedFrom>https://database.ich.org/sites/default/files/ICH_Q5A%28R2%29_Guideline_2023_1101.pdf</iof-av:adaptedFrom>
+		<iof-av:adaptedFrom>https://doi.org/10.1146/annurev-virology-031413-085359</iof-av:adaptedFrom>
+		<iof-av:explanatoryNote>1) A non-enveloped virus does not have a viral envelope as a part at any time during its existence.
+2) The presence of a quasi-envelope does not preclude classification as a non-enveloped virus.
+3) Non-enveloped viruses are generally resistant to viral inactivation mechanisms that specifically target the viral envelope.</iof-av:explanatoryNote>
+		<iof-av:firstOrderLogicAxiom>NonEnvelopedVirus(x) ↔ Virus(x) ∧ ¬∃y (ViralEnvelope(y) ∧ hasContinuantPartAtSomeTime(x, y))</iof-av:firstOrderLogicAxiom>
+		<iof-av:firstOrderLogicDefinition>NonEnvelopedVirus(x) ↔ Virus(x) ∧ ¬∃y (ViralEnvelope(y) ∧ hasContinuantPartAtSomeTime(x, y))</iof-av:firstOrderLogicDefinition>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">false</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">virus that does not have a viral envelope as a part</iof-av:naturalLanguageDefinition>
+		<iof-av:semiFormalNaturalLanguageAxiom>x is a &apos;non-enveloped virus&apos; if and only if x is a &apos;virus&apos; that does not &apos;have continuant part at some time&apos; any &apos;viral envelope&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+		<iof-av:semiFormalNaturalLanguageDefinition>x is a &apos;non-enveloped virus&apos; if and only if x is a &apos;virus&apos; that does not &apos;have continuant part at some time&apos; any &apos;viral envelope&apos;</iof-av:semiFormalNaturalLanguageDefinition>
 	</owl:Class>
 	
 	<owl:Class rdf:about="&iof-constr;NonGlycosylatedMolecularMass">
@@ -2909,6 +3101,31 @@ Leachables: material entities that migrate from manufacturing components/systems
 		<iof-av:semiFormalNaturalLanguageAxiom xml:lang="en-US">if x is a &apos;protein hydrolysate&apos; then x is a &apos;mixed material&apos; that &apos;is made of at all times&apos; some &apos;amino acid&apos; and &apos;is made of at all times&apos; some &apos;peptide&apos;</iof-av:semiFormalNaturalLanguageAxiom>
 	</owl:Class>
 	
+	<owl:Class rdf:about="&iof-constr;RNAVirus">
+		<rdfs:subClassOf rdf:resource="&iof-constr;Virus"/>
+		<rdfs:label xml:lang="en-US">RNA virus</rdfs:label>
+		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/BiopharmaMaterial/</rdfs:isDefinedBy>
+		<owl:equivalentClass>
+			<owl:Class>
+				<owl:intersectionOf rdf:parseType="Collection">
+					<rdf:Description rdf:about="&iof-constr;Virus">
+					</rdf:Description>
+					<owl:Restriction>
+						<owl:onProperty rdf:resource="&bfo;BFO_0000178"/>
+						<owl:someValuesFrom rdf:resource="&iof-constr;RNAGenome"/>
+					</owl:Restriction>
+				</owl:intersectionOf>
+			</owl:Class>
+		</owl:equivalentClass>
+		<skos:example>Influenza virus; reovirus; human immunodeficiency virus; vesicular stomatitis virus.</skos:example>
+		<iof-av:adaptedFrom>http://id.nlm.nih.gov/mesh/D012328; https://www.ncbi.nlm.nih.gov/books/NBK8174/</iof-av:adaptedFrom>
+		<iof-av:counterExample>Adenovirus; parvovirus.</iof-av:counterExample>
+		<iof-av:firstOrderLogicDefinition>RNAVirus(x) ↔ Virus(x) ∧ ∃y (hasContinuantPartAtSomeTime(x, y) ∧ RNAGenome(y))</iof-av:firstOrderLogicDefinition>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">false</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">virus whose genome is an RNA genome</iof-av:naturalLanguageDefinition>
+		<iof-av:semiFormalNaturalLanguageDefinition>every instance of &apos;RNA virus&apos; is defined as exactly an instance of &apos;virus&apos; that &apos;has continuant part at some time&apos; some &apos;RNA genome&apos;</iof-av:semiFormalNaturalLanguageDefinition>
+	</owl:Class>
+	
 	<owl:Class rdf:about="&iof-constr;Reconstitutability">
 		<rdfs:subClassOf rdf:resource="&iof-constr;Capability"/>
 		<rdfs:subClassOf>
@@ -2971,6 +3188,27 @@ Leachables: material entities that migrate from manufacturing components/systems
 		<iof-av:naturalLanguageDefinition xml:lang="en-US">saturation ratio of a gas mixture whose magnitude is the partial pressure of water vapor in that gas mixture relative to the saturation vapor pressure of water under the same temperature conditions</iof-av:naturalLanguageDefinition>
 		<iof-av:primitiveRationale xml:lang="en-US">There are insufficient constructs for creating a set of necessary and sufficient conditions</iof-av:primitiveRationale>
 		<iof-av:semiFormalNaturalLanguageAxiom xml:lang="en-US">if x is a &apos;relative humidity&apos; then x is a &apos;saturation ratio&apos; that is the &apos;quality of&apos; some &apos;mixed material&apos; that &apos;has quality&apos; some &apos;gaseous aggregate state&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+	</owl:Class>
+	
+	<owl:Class rdf:about="&iof-constr;ReplicationDisposition">
+		<rdfs:subClassOf rdf:resource="&bfo;BFO_0000016"/>
+		<rdfs:subClassOf>
+			<owl:Restriction>
+				<owl:onProperty rdf:resource="&bfo;BFO_0000197"/>
+				<owl:someValuesFrom rdf:resource="&bfo;BFO_0000040"/>
+			</owl:Restriction>
+		</rdfs:subClassOf>
+		<rdfs:label xml:lang="en-US">replication disposition</rdfs:label>
+		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/BiopharmaMaterial/</rdfs:isDefinedBy>
+		<skos:example>replication disposition of a bacterium; replication disposition of a virus; replication disposition of a DNA molecule; replication disposition of a CHO cell</skos:example>
+		<iof-av:adaptedFrom>http://purl.obolibrary.org/obo/IDO_0000608</iof-av:adaptedFrom>
+		<iof-av:explanatoryNote>1) Realization of a replication disposition may depend on the participation of other material entities.
+	2) Copies produced through replication need not be genetically identical to the original material entity.</iof-av:explanatoryNote>
+		<iof-av:firstOrderLogicAxiom>ReplicationDisposition(x) → Disposition(x) ∧ ∃y (MaterialEntity(y) ∧ dispositionOf(x, y))</iof-av:firstOrderLogicAxiom>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">disposition of a material entity to give rise to copies of itself through biological processes</iof-av:naturalLanguageDefinition>
+		<iof-av:primitiveRationale>There are insufficient constructs for creating a set of necessary and sufficient conditions</iof-av:primitiveRationale>
+		<iof-av:semiFormalNaturalLanguageAxiom>if x is a &apos;replication disposition&apos; then x is a &apos;disposition&apos; that is a &apos;disposition of&apos; some &apos;material entity&apos;</iof-av:semiFormalNaturalLanguageAxiom>
 	</owl:Class>
 	
 	<owl:Class rdf:about="&iof-constr;ResidualMaterialRole">
@@ -3706,17 +3944,169 @@ Leachables: material entities that migrate from manufacturing components/systems
 		<iof-av:semiFormalNaturalLanguageDefinition xml:lang="en-US">every instance of &apos;viable cell population&apos; is defined as exactly an instance of &apos;cell population&apos; that &apos;has member part at some time&apos; some &apos;cell&apos; that &apos;has quality&apos; some &apos;viable&apos; and &apos;has member part at some time&apos; only &apos;cell&apos; that &apos;has quality&apos; some &apos;viable&apos;</iof-av:semiFormalNaturalLanguageDefinition>
 	</owl:Class>
 	
+	<owl:Class rdf:about="&iof-constr;ViralCapsid">
+		<rdfs:subClassOf rdf:resource="&bfo;BFO_0000030"/>
+		<rdfs:subClassOf>
+			<owl:Restriction>
+				<owl:onProperty rdf:resource="&iof-constr;isMadeOfAtAllTimes"/>
+				<owl:someValuesFrom rdf:resource="&iof-constr;Protein"/>
+			</owl:Restriction>
+		</rdfs:subClassOf>
+		<rdfs:label xml:lang="en-US">viral capsid</rdfs:label>
+		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/BiopharmaMaterial/</rdfs:isDefinedBy>
+		<skos:example>adeno-associated virus capsid; adenovirus capsid; tobacco mosaic virus capsid</skos:example>
+		<iof-av:adaptedFrom>http://id.nlm.nih.gov/mesh/D002213 and http://purl.obolibrary.org/obo/GO_0019028</iof-av:adaptedFrom>
+		<iof-av:explanatoryNote>1) A viral capsid may or may not contain genetic material.
+	2) Viral capsids may exist independently or as parts of viruses or virus-like particles.
+	3) Viral capsid composition, structural integrity, and encapsidated genetic material are relevant to the characterization of viral vector products and product-related impurities (https://www.fda.gov/media/113760/download).</iof-av:explanatoryNote>
+		<iof-av:firstOrderLogicAxiom>ViralCapsid(x) → Object(x) ∧ ∃y (Protein(y) ∧ isMadeOfAtAllTimes(x, y))</iof-av:firstOrderLogicAxiom>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">object composed of proteins organized into a shell for encapsidating viral genetic material</iof-av:naturalLanguageDefinition>
+		<iof-av:primitiveRationale>There are insufficient constructs for creating a set of necessary and sufficient conditions</iof-av:primitiveRationale>
+		<iof-av:semiFormalNaturalLanguageAxiom>if x is a &apos;viral capsid&apos; then x is an &apos;object&apos; that &apos;is made of at all times&apos; some &apos;protein&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+		<iof-av:synonym xml:lang="en-US">capsid</iof-av:synonym>
+	</owl:Class>
+	
+	<owl:Class rdf:about="&iof-constr;ViralEnvelope">
+		<rdfs:subClassOf rdf:resource="&bfo;BFO_0000030"/>
+		<rdfs:subClassOf>
+			<owl:Restriction>
+				<owl:onProperty rdf:resource="&iof-constr;isMadeOfAtAllTimes"/>
+				<owl:someValuesFrom rdf:resource="&iof-constr;Lipid"/>
+			</owl:Restriction>
+		</rdfs:subClassOf>
+		<rdfs:label xml:lang="en-US">viral envelope</rdfs:label>
+		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/BiopharmaMaterial/</rdfs:isDefinedBy>
+		<skos:example>influenza A virus envelope; human immunodeficiency virus envelope; vesicular stomatitis virus envelope</skos:example>
+		<iof-av:adaptedFrom>https://github.com/infectious-disease-ontology/VIDO; https://doi.org/10.1146/annurev-virology-031413-085359; https://doi.org/10.1038/s41579-023-00889-z; https://doi.org/10.1146/annurev-virology-093022-013811; https://ictv.global/report/chapter/kolmioviridae/kolmioviridae/deltavirus</iof-av:adaptedFrom>
+		<iof-av:explanatoryNote>1) A viral envelope typically contains lipids derived from host-cell membranes and associated viral and host-cell proteins.
+2) A viral envelope may exist without enclosing a viral capsid or viral genome.
+3) Viral surface proteins may be encoded by the virus bearing the envelope or by a helper virus.
+4) A viral envelope is distinguished from a quasi-envelope, such as those surrounding hepatitis A and hepatitis E viruses, by the presence of viral surface proteins.
+5) Viral envelopes contribute to biological activities such as attachment to and entry into host cells.
+6) Disruption of the viral envelope is a mechanism of viral inactivation, particularly in solvent/detergent treatment (https://database.ich.org/sites/default/files/ICH_Q5A%28R2%29_Guideline_2023_1101.pdf).</iof-av:explanatoryNote>
+		<iof-av:firstOrderLogicAxiom>ViralEnvelope(x) → Object(x) ∧ ∃y (Lipid(y) ∧ isMadeOfAtAllTimes(x, y))</iof-av:firstOrderLogicAxiom>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">object composed of a lipid membrane containing viral surface proteins and organized to enclose the internal components of a virus</iof-av:naturalLanguageDefinition>
+		<iof-av:primitiveRationale>There are insufficient constructs for creating a set of necessary and sufficient conditions</iof-av:primitiveRationale>
+		<iof-av:semiFormalNaturalLanguageAxiom>if x is a &apos;viral envelope&apos; then x is an &apos;object&apos; that &apos;is made of at all times&apos; some &apos;lipid&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+	</owl:Class>
+	
+	<owl:Class rdf:about="&iof-constr;ViralLoad">
+		<rdfs:subClassOf rdf:resource="&bfo;BFO_0000019"/>
+		<rdfs:subClassOf>
+			<owl:Restriction>
+				<owl:onProperty rdf:resource="&iof-constr;qualityOf"/>
+				<owl:someValuesFrom rdf:resource="&bfo;BFO_0000040"/>
+			</owl:Restriction>
+		</rdfs:subClassOf>
+		<rdfs:label xml:lang="en-US">viral load</rdfs:label>
+		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/BiopharmaMaterial/</rdfs:isDefinedBy>
+		<skos:example>the viral load of a process intermediate before a viral clearance process; the viral load of a filtrate following a virus filtration process; the viral load of a virus stock</skos:example>
+		<iof-av:adaptedFrom>https://database.ich.org/sites/default/files/ICH_Q5A%28R2%29_Guideline_2023_1101.pdf; https://doi.org/10.31003/USPNF_M7187_01_01; https://www.who.int/docs/default-source/biologicals/blood-products/who-trs-924-anenx4.pdf; https://pmc.ncbi.nlm.nih.gov/articles/PMC7158351/</iof-av:adaptedFrom>
+		<iof-av:counterExample>the amount of infectious virus per unit volume of a process intermediate expressed in PFU/mL</iof-av:counterExample>
+		<iof-av:explanatoryNote>1) In viral clearance studies, viral load is calculated as the product of viral titer and the volume of the material.
+2) Viral load may be estimated using infectivity-based or non-infectivity-based quantitative assays and may be expressed in infectious units, viral particle counts, or viral genome copies, depending on the quantification method.
+3) Unlike viral titer, viral load in the context of viral clearance studies characterizes the total amount of virus rather than the amount per unit volume.</iof-av:explanatoryNote>
+		<iof-av:firstOrderLogicAxiom>ViralLoad(x) → Quality(x) ∧ ∃m (MaterialEntity(m) ∧ qualityOf(x,m))</iof-av:firstOrderLogicAxiom>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">quality of a material entity that characterizes the total amount of virus in that material entity</iof-av:naturalLanguageDefinition>
+		<iof-av:primitiveRationale>There are insufficient constructs available to create a set of necessary and sufficient conditions.</iof-av:primitiveRationale>
+		<iof-av:semiFormalNaturalLanguageAxiom>if x is a &apos;viral load&apos; then x is a &apos;quality&apos; that is the &apos;quality of&apos; some &apos;material entity&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+		<iof-av:synonym xml:lang="en-US">virus load</iof-av:synonym>
+	</owl:Class>
+	
+	<owl:Class rdf:about="&iof-constr;ViralTiter">
+		<rdfs:subClassOf rdf:resource="&bfo;BFO_0000019"/>
+		<rdfs:subClassOf>
+			<owl:Restriction>
+				<owl:onProperty rdf:resource="&iof-constr;hasMagnitudeBasisInBearerPart"/>
+				<owl:allValuesFrom>
+					<owl:Class>
+						<owl:intersectionOf rdf:parseType="Collection">
+							<rdf:Description rdf:about="&iof-constr;Virus">
+							</rdf:Description>
+							<owl:Restriction>
+								<owl:onProperty rdf:resource="&iof-constr;hasDisposition"/>
+								<owl:someValuesFrom rdf:resource="&iof-constr;Infectivity"/>
+							</owl:Restriction>
+						</owl:intersectionOf>
+					</owl:Class>
+				</owl:allValuesFrom>
+			</owl:Restriction>
+		</rdfs:subClassOf>
+		<rdfs:subClassOf>
+			<owl:Restriction>
+				<owl:onProperty rdf:resource="&iof-constr;qualityOf"/>
+				<owl:someValuesFrom rdf:resource="&bfo;BFO_0000040"/>
+			</owl:Restriction>
+		</rdfs:subClassOf>
+		<rdfs:label xml:lang="en-US">viral titer</rdfs:label>
+		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/BiopharmaMaterial/</rdfs:isDefinedBy>
+		<skos:example>the viral titer of a virus stock expressed in PFU/mL; the viral titer of a process intermediate expressed in TCID50/mL; the viral titer of a material following a viral inactivation process</skos:example>
+		<iof-av:adaptedFrom>https://database.ich.org/sites/default/files/ICH_Q5A%28R2%29_Guideline_2023_1101.pdf; https://www.atcc.org/resources/culture-guides/virology-culture-guide; https://www.iso.org/standard/84843.html</iof-av:adaptedFrom>
+		<iof-av:counterExample>the concentration of viral genome copies in a material determined by quantitative PCR without assessment of infectivity</iof-av:counterExample>
+		<iof-av:explanatoryNote>1) Viral titer depends on the susceptibility of the host cells and the conditions under which infectivity is assessed.
+	2) Viral titer is commonly expressed in PFU/mL or TCID50/mL. These measurements do not necessarily represent the actual number of infectious viruses.
+	3) In viral vector manufacturing, product titer may be expressed in terms of vector genome concentration, viral particle concentration, or functional activity. Such measurements do not necessarily indicate viral infectivity.
+	4) ICH Q5A(R2) distinguishes between viral titer and viral load. Viral load accounts for the total amount of virus in a material, rather than the amount per unit volume.</iof-av:explanatoryNote>
+		<iof-av:firstOrderLogicAxiom>ViralTiter(x) → Quality(x) ∧ ∃m (MaterialEntity(m) ∧ qualityOf(x,m)) ∧ ∀p (hasMagnitudeBasisInBearerPart(x,p) → (Virus(p) ∧ ∃d (Infectivity(d) ∧ hasDisposition(p,d))))</iof-av:firstOrderLogicAxiom>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">quality of a material entity that characterizes the amount of infectious virus per unit volume under specified conditions</iof-av:naturalLanguageDefinition>
+		<iof-av:primitiveRationale>There are insufficient constructs available to create a set of necessary and sufficient conditions.</iof-av:primitiveRationale>
+		<iof-av:semiFormalNaturalLanguageAxiom>if x is a &apos;viral titer&apos; then x is a &apos;quality&apos; that is the &apos;quality of&apos; some &apos;material entity&apos;, and if x &apos;has magnitude basis in bearer part&apos; some p, then p is a &apos;virus&apos; that &apos;has disposition&apos; some &apos;infectivity&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+		<iof-av:synonym xml:lang="en-US">infectious viral titer</iof-av:synonym>
+		<iof-av:synonym xml:lang="en-US">infectivity titer</iof-av:synonym>
+		<iof-av:synonym xml:lang="en-US">virus titer</iof-av:synonym>
+	</owl:Class>
+	
 	<owl:Class rdf:about="&iof-constr;Virus">
 		<rdfs:subClassOf rdf:resource="&bfo;BFO_0000030"/>
+		<rdfs:subClassOf>
+			<owl:Restriction>
+				<owl:onProperty rdf:resource="&bfo;BFO_0000178"/>
+				<owl:someValuesFrom>
+					<owl:Class>
+						<owl:unionOf rdf:parseType="Collection">
+							<rdf:Description rdf:about="&iof-constr;DNAGenome">
+							</rdf:Description>
+							<rdf:Description rdf:about="&iof-constr;RNAGenome">
+							</rdf:Description>
+						</owl:unionOf>
+					</owl:Class>
+				</owl:someValuesFrom>
+			</owl:Restriction>
+		</rdfs:subClassOf>
 		<rdfs:label xml:lang="en-US">virus</rdfs:label>
 		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/BiopharmaMaterial/</rdfs:isDefinedBy>
-		<skos:example xml:lang="en-US">reovirus that contaminates a cell culture process; adenovirus used as a viral vector; lentiviral vector produced in a manufacturing process;</skos:example>
-		<iof-av:adaptedFrom>http://id.nlm.nih.gov/mesh/D014780</iof-av:adaptedFrom>
-		<iof-av:firstOrderLogicAxiom>Virus(x) → Object(x)</iof-av:firstOrderLogicAxiom>
+		<skos:example>Reovirus that contaminates a cell culture process; adenovirus used as a viral vector; lentiviral vector produced in a manufacturing process.</skos:example>
+		<iof-av:adaptedFrom>http://id.nlm.nih.gov/mesh/D014780; https://www.ncbi.nlm.nih.gov/books/NBK8174/; https://ictv.global/about/code</iof-av:adaptedFrom>
+		<iof-av:counterExample>An isolated viral capsid; a virus-like particle that does not contain and has never contained a viral genome; an isolated viral genome.</iof-av:counterExample>
+		<iof-av:explanatoryNote>1) Dependence on a living host cell for replication characterizes the biological mode of viral replication and does not imply that every individual virus possesses infectivity or replication competence.
+2) In the context of viral safety evaluation, ICH Q5A(R2) distinguishes between physical removal and inactivation of viruses. A virus may lose its infectivity without being physically removed or destroyed. Consequently, the detection of viral particles does not necessarily establish the presence of infectious viruses (https://database.ich.org/sites/default/files/ICH_Q5A%28R2%29_Guideline_2023_1101.pdf).
+3) A virus is distinguished from its isolated genomic material and other individual viral constituents. Its genome may undergo damage during inactivation without necessarily resulting in the destruction of the viral particle.</iof-av:explanatoryNote>
+		<iof-av:firstOrderLogicAxiom>Virus(x) → Object(x) ∧ ∃y (hasContinuantPartAtSomeTime(x, y) ∧ (DNAGenome(y) ∨ RNAGenome(y)))</iof-av:firstOrderLogicAxiom>
 		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
-		<iof-av:naturalLanguageDefinition xml:lang="en-US">minute infectious agent that has a DNA or RNA genome, lacks independent metabolism, and replicates only through use of a living host cell</iof-av:naturalLanguageDefinition>
-		<iof-av:primitiveRationale xml:lang="en-US">This term is expected to remain primitive, detailed treatment of a virus should be utilized if needed from a biological ontology</iof-av:primitiveRationale>
-		<iof-av:semiFormalNaturalLanguageAxiom xml:lang="en-US">if x is a &apos;virus&apos; then x is an &apos;object&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">object that has a DNA or RNA genome, lacks independent metabolism, and depends on a living host cell for replication</iof-av:naturalLanguageDefinition>
+		<iof-av:primitiveRationale xml:lang="en-US">This term is expected to remain primitive. Detailed treatment of viruses should be obtained from a biological ontology if needed.</iof-av:primitiveRationale>
+		<iof-av:semiFormalNaturalLanguageAxiom xml:lang="en-US">if x is a &apos;virus&apos; then x is an &apos;object&apos; that &apos;has continuant part at some time&apos; some &apos;DNA genome&apos; or &apos;RNA genome&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+	</owl:Class>
+	
+	<owl:Class rdf:about="&iof-constr;VirusLikeParticle">
+		<rdfs:subClassOf rdf:resource="&bfo;BFO_0000030"/>
+		<rdfs:label xml:lang="en-US">virus-like particle</rdfs:label>
+		<rdfs:isDefinedBy rdf:datatype="&xsd;anyURI">https://spec.industrialontologies.org/ontology/biopharma/BiopharmaMaterial/</rdfs:isDefinedBy>
+		<skos:example>human papillomavirus L1 virus-like particle; hepatitis B surface antigen virus-like particle; retrovirus-like particle produced by a CHO cell line</skos:example>
+		<iof-av:adaptedFrom>https://database.ich.org/sites/default/files/ICH_Q5A%28R2%29_Guideline_2023_1101.pdf and https://pmc.ncbi.nlm.nih.gov/articles/PMC9041479/</iof-av:adaptedFrom>
+		<iof-av:explanatoryNote>1) Virus-like particles may or may not contain a viral genome, consistent with ICH Q5A(R2).
+2) In viral safety evaluation, the term may be used to describe structures whose viral identity or biological activity has not been established. Classification as a virus-like particle does not, by itself, establish the presence or absence of infectivity.
+3) In biotechnology and vaccine manufacturing, the term is commonly used in a narrower sense to describe structures that resemble viruses but lack the viral genome. Virus-like particles in this narrower sense are expected to be modeled as a specialization of the class defined here.</iof-av:explanatoryNote>
+		<iof-av:firstOrderLogicAxiom>VirusLikeParticle(x) → Object(x)</iof-av:firstOrderLogicAxiom>
+		<iof-av:isPrimitive rdf:datatype="&xsd;boolean">true</iof-av:isPrimitive>
+		<iof-av:naturalLanguageDefinition xml:lang="en-US">object whose morphology resembles that of a virus</iof-av:naturalLanguageDefinition>
+		<iof-av:primitiveRationale>There are insufficient constructs for creating a set of necessary and sufficient conditions</iof-av:primitiveRationale>
+		<iof-av:semiFormalNaturalLanguageAxiom>if x is a &apos;virus-like particle&apos; then x is an &apos;object&apos;</iof-av:semiFormalNaturalLanguageAxiom>
+		<iof-av:synonym xml:lang="en-US">VLP</iof-av:synonym>
 	</owl:Class>
 	
 	<owl:Class rdf:about="&iof-constr;VirusSeed">
